@@ -1,0 +1,7 @@
+{
+  "python": "3.12.13",
+  "python_packages": {"numpy": "2.5.3", "pandas": "2.3.3", "scipy": "1.18.1"},
+  "r": "4.5.3",
+  "voom": {"limma": "3.66.0", "statmod": "1.5.2"},
+  "reference_build": {"SingleCellExperiment": "1.32.0", "Matrix": "1.7-6", "HDF5Array": "1.38.0"}
+}

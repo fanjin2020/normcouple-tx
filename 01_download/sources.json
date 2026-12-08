@@ -1,0 +1,394 @@
+{
+  "GSE53697_RNAseq_AD.txt.gz": {
+    "sha256": "222ebb6ce427c5dff2bf72d5cc1851c7b8035b6d03f4ea887fc556d1f419cc42",
+    "urls": ["https://ftp.ncbi.nlm.nih.gov/geo/series/GSE53nnn/GSE53697/suppl/GSE53697_RNAseq_AD.txt.gz"],
+    "tracks": ["core"]
+  },
+  "GSE53697_family.soft.gz": {
+    "sha256": "457b31303f5fa7fb23ee6a1ed76f014e292ea1e9f1878f3e96bf8fe599b9ba92",
+    "urls": ["https://ftp.ncbi.nlm.nih.gov/geo/series/GSE53nnn/GSE53697/soft/GSE53697_family.soft.gz"],
+    "tracks": ["core"]
+  },
+  "GSE64098_RAW.tar": {
+    "sha256": "3d85265fcbf7ae2d190aac7ef940befed0385508b894ca4937f7bcde3d16dbf5",
+    "urls": [
+      "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE64nnn/GSE64098/suppl/GSE64098_RAW.tar"
+    ],
+    "tracks": [
+      "physical"
+    ]
+  },
+  "GSE64098_counts.gz": {
+    "sha256": "500a38dc14de4b0bb93f28b8992bd14f0f1ceb12e202201c44ba8a2cfdd7d1ef",
+    "urls": [
+      "https://ftp.ncbi.nlm.nih.gov/geo/rnaseq_counts/GSE64nnn/GSE64098_raw_counts_GRCh38.p13_NCBI.tsv.gz"
+    ],
+    "tracks": [
+      "physical"
+    ]
+  },
+  "GSE64098_meta.gz": {
+    "sha256": "cb1f44a6e7a9c7deee5d7d4c1917d6e511a732fcebbc07074b31b63c69f8a7eb",
+    "urls": [
+      "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE64nnn/GSE64098/matrix/GSE64098_series_matrix.txt.gz"
+    ],
+    "tracks": [
+      "physical"
+    ]
+  },
+  "GSE154918_counts.gz": {
+    "sha256": "47baefe9d82cca214f7f02d76208622b09f686bdcc580df259b6dd4e092aa5a4",
+    "urls": [
+      "https://ftp.ncbi.nlm.nih.gov/geo/rnaseq_counts/GSE154nnn/GSE154918_raw_counts_GRCh38.p13_NCBI.tsv.gz"
+    ],
+    "tracks": [
+      "public-blood"
+    ]
+  },
+  "GSE154918_meta.gz": {
+    "sha256": "818aeee651d5a5de7a887970681a49e4c82909a15386a0f20210a4655be8e362",
+    "urls": [
+      "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE154nnn/GSE154918/matrix/GSE154918_series_matrix.txt.gz"
+    ],
+    "tracks": [
+      "public-blood"
+    ]
+  },
+  "GSE171110_counts.gz": {
+    "sha256": "54377955ad9b95fd35aa0ebffe750cddc249e8fd8f68da9c17fb185d4848e004",
+    "urls": [
+      "https://ftp.ncbi.nlm.nih.gov/geo/rnaseq_counts/GSE171nnn/GSE171110_raw_counts_GRCh38.p13_NCBI.tsv.gz"
+    ],
+    "tracks": [
+      "public-blood"
+    ]
+  },
+  "GSE171110_meta.gz": {
+    "sha256": "8bbba6439821b1839e9013b11a88a303931f4dae86e469b9f67e287538b54849",
+    "urls": [
+      "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE171nnn/GSE171110/matrix/GSE171110_series_matrix.txt.gz"
+    ],
+    "tracks": [
+      "public-blood"
+    ]
+  },
+  "GSE72509_counts.gz": {
+    "sha256": "b31b5d28fe013754576f50a63b8eaf2b058ea8c1934eaccea49871c80c8dd2fb",
+    "urls": [
+      "https://ftp.ncbi.nlm.nih.gov/geo/rnaseq_counts/GSE72nnn/GSE72509_raw_counts_GRCh38.p13_NCBI.tsv.gz"
+    ],
+    "tracks": [
+      "public-blood"
+    ]
+  },
+  "GSE72509_meta.gz": {
+    "sha256": "ad8387193879f9fdc20119761031c63b17aee80124734e05f9f8247996360bff",
+    "urls": [
+      "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE72nnn/GSE72509/matrix/GSE72509_series_matrix.txt.gz"
+    ],
+    "tracks": [
+      "public-blood"
+    ]
+  },
+  "GSE65391_series_matrix.txt.gz": {
+    "sha256":"676763982c0fc1cc6a18053464fd6d0fb6be1e20b6301d06ee0ad98db6453e9e",
+    "urls":["https://ftp.ncbi.nlm.nih.gov/geo/series/GSE65nnn/GSE65391/matrix/GSE65391_series_matrix.txt.gz"],
+    "tracks":["renal"]
+  },
+  "GPL10558.annot.gz": {
+    "sha256":"c914fdbe1130906ce3b9c97f5a75280591c89c617c168fb687c641f683e76b45",
+    "urls":["https://ftp.ncbi.nlm.nih.gov/geo/platforms/GPL10nnn/GPL10558/annot/GPL10558.annot.gz"],
+    "tracks":["renal"]
+  },
+  "GSE112087_counts-matrix-EnsembIDs-GRCh37.p10.txt.gz": {
+    "sha256": "eb0e93f20b986ae23b4772927f064dc03dfe914e7fcaa552356e9cf3229d029b",
+    "urls": [
+      "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE112nnn/GSE112087/suppl/GSE112087_counts-matrix-EnsembIDs-GRCh37.p10.txt.gz"
+    ],
+    "tracks": [
+      "blood"
+    ]
+  },
+  "GSE112087_series_matrix.txt.gz": {
+    "sha256": "6adf4a3cd95bab0be53015d2fe97bf2ee41a605b11ab3c35c04d241ca2061c0d",
+    "urls": [
+      "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE112nnn/GSE112087/matrix/GSE112087_series_matrix.txt.gz"
+    ],
+    "tracks": [
+      "blood"
+    ]
+  },
+  "GSE60424_GEOSubmit_FC1to11_normalized_counts.txt.gz": {
+    "sha256": "a90fcaf97c8c9eec34098ba84c9ee2cbb80dbf58c03de7958960ee0e57eee814",
+    "urls": [
+      "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE60nnn/GSE60424/suppl/GSE60424_GEOSubmit_FC1to11_normalized_counts.txt.gz"
+    ],
+    "tracks": [
+      "blood",
+      "flow"
+    ]
+  },
+  "GSE60424_series_matrix.txt.gz": {
+    "sha256": "1a6952162dfd4cc5434be285907d0b82324c2babd36eabe3e7c98fab9827ab73",
+    "urls": [
+      "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE60nnn/GSE60424/matrix/GSE60424_series_matrix.txt.gz"
+    ],
+    "tracks": [
+      "blood",
+      "flow"
+    ]
+  },
+  "calcNormFactors.R": {
+    "sha256": "0d00b4214188142eefe477b788668fee37a490d3d0576cde0c8f67c81dd5fda1",
+    "urls": [
+      "https://raw.githubusercontent.com/bioc/edgeR/af0343acbb3998d2d2bb3e3d259bbee17a2c8a7e/R/calcNormFactors.R"
+    ],
+    "tracks": [
+      "blood",
+      "flow",
+      "cortex"
+    ]
+  },
+  "dtangle_2.0.9.tar.gz": {
+    "sha256": "ae665623fe98b463590f8abd3b5efbb768de28b195e7603998d517808e690129",
+    "urls": [
+      "https://cran.r-project.org/src/contrib/dtangle_2.0.9.tar.gz",
+      "https://cran.r-project.org/src/contrib/Archive/dtangle/dtangle_2.0.9.tar.gz",
+      "https://raw.githubusercontent.com/fanjin2020/normcouple-tx/381d49e51fabfbde47e6cb561b3374b5ed990bdf/kernels/core/vendor/dtangle_2.0.9.tar.gz"
+    ],
+    "tracks": [
+      "blood",
+      "flow",
+      "cortex"
+    ]
+  },
+  "GSE193141_counts.csv.gz": {
+    "sha256": "a1573015c55175b688e77cc686dd0264ef7ec89e5b1a8e1115535ec9945617a4",
+    "urls": [
+      "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE193nnn/GSE193141/suppl/GSE193141_rna_counts_011622.csv.gz"
+    ],
+    "tracks": [
+      "flow"
+    ]
+  },
+  "GSE193141_meta.txt.gz": {
+    "sha256": "b9c7a9f05ed08a7c5867b29151c12da76c808c6854d5044c0960812a28bfb28b",
+    "urls": [
+      "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE193nnn/GSE193141/matrix/GSE193141_series_matrix.txt.gz"
+    ],
+    "tracks": [
+      "flow"
+    ]
+  },
+  "Morandini_Supplement_7.tsv": {
+    "sha256": "9d5959d5a16c0ca4dd0e69c6d795902996b0f81c4784e4f73cdfbd821a7860e1",
+    "urls": [
+      "https://static-content.springer.com/esm/art%3A10.1007%2Fs11357-023-00986-0/MediaObjects/11357_2023_986_MOESM7_ESM.tsv"
+    ],
+    "tracks": [
+      "flow"
+    ]
+  },
+  "mRNA_cell_default.rda": {
+    "sha256": "e351a4b00be3bf1633ff305e87656a21f00be6c1583e1e6f7f4b2a064c877cfb",
+    "urls": [
+      "https://raw.githubusercontent.com/GfellerLab/EPIC/50a4f404f96c2842b2891b517b4e3bfaa6c64b8f/data/mRNA_cell_default.rda"
+    ],
+    "tracks": [
+      "flow"
+    ]
+  },
+  "GSE125583_RAW.tar": {
+    "sha256": "f13f8b565230403684a9ff0658b38ac0dd49d682df949b5cd9fceb6a1d88e3ec",
+    "urls": [
+      "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE125nnn/GSE125583/suppl/GSE125583_RAW.tar"
+    ],
+    "tracks": [
+      "cortex",
+      "core"
+    ]
+  },
+  "GSE125583_family.soft.gz": {
+    "sha256": "47b91efcb5f33e456490d3a9d5620ce8037b55edb5abfe376fbedddc549529a3",
+    "urls": [
+      "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE125nnn/GSE125583/soft/GSE125583_family.soft.gz"
+    ],
+    "tracks": [
+      "cortex",
+      "core"
+    ]
+  },
+  "sce_DLPFC_annotated.zip": {
+    "sha256": "15176538edd4d632fb19376229fd83b9446b90cfbc7cf0de7fbc599443a49c75",
+    "urls": [
+      "https://www.dropbox.com/s/5919zt00vm1ht8e/sce_DLPFC_annotated.zip?dl=1"
+    ],
+    "tracks": [
+      "banks"
+    ]
+  },
+  "H19.33.004_SEAAD_DFC_RNAseq_final-nuclei.2026-06-22.h5ad": {
+    "sha256": "7e2be15ab5c862bc03c7650e2dbf35facc8d4bc17f17d61099048f1a58722cfd",
+    "urls": [
+      "https://sea-ad-single-cell-profiling.s3.amazonaws.com/PFC/RNAseq/donors_objects/H19.33.004_SEAAD_DFC_RNAseq_final-nuclei.2026-06-22.h5ad"
+    ],
+    "tracks": [
+      "banks"
+    ]
+  },
+  "H20.33.001_SEAAD_DFC_RNAseq_final-nuclei.2026-06-22.h5ad": {
+    "sha256": "2774e75c28abe4761a8ab7f3c522f22b08b92f2c1d40dbcb8b15af4fc7c69e75",
+    "urls": [
+      "https://sea-ad-single-cell-profiling.s3.amazonaws.com/PFC/RNAseq/donors_objects/H20.33.001_SEAAD_DFC_RNAseq_final-nuclei.2026-06-22.h5ad"
+    ],
+    "tracks": [
+      "banks"
+    ]
+  },
+  "H20.33.002_SEAAD_DFC_RNAseq_final-nuclei.2026-06-22.h5ad": {
+    "sha256": "b4eaff78d3bc7339ee579355098e59675376585cfc808e8c1435d003c62567b2",
+    "urls": [
+      "https://sea-ad-single-cell-profiling.s3.amazonaws.com/PFC/RNAseq/donors_objects/H20.33.002_SEAAD_DFC_RNAseq_final-nuclei.2026-06-22.h5ad"
+    ],
+    "tracks": [
+      "banks"
+    ]
+  },
+  "H20.33.004_SEAAD_DFC_RNAseq_final-nuclei.2026-06-22.h5ad": {
+    "sha256": "7ff9cc31f798a5d333c64b4b1a3bfe26a9ff91e3d4a6a6d5f68814dd146b7dc9",
+    "urls": [
+      "https://sea-ad-single-cell-profiling.s3.amazonaws.com/PFC/RNAseq/donors_objects/H20.33.004_SEAAD_DFC_RNAseq_final-nuclei.2026-06-22.h5ad"
+    ],
+    "tracks": [
+      "banks"
+    ]
+  },
+  "H20.33.005_SEAAD_DFC_RNAseq_final-nuclei.2026-06-22.h5ad": {
+    "sha256": "4a88c35839537c56c8a844341c3820ec4b7c1181363e977a113ddbf8552c6228",
+    "urls": [
+      "https://sea-ad-single-cell-profiling.s3.amazonaws.com/PFC/RNAseq/donors_objects/H20.33.005_SEAAD_DFC_RNAseq_final-nuclei.2026-06-22.h5ad"
+    ],
+    "tracks": [
+      "banks"
+    ]
+  },
+  "H20.33.008_SEAAD_DFC_RNAseq_final-nuclei.2026-06-22.h5ad": {
+    "sha256": "e8c3b20ebcc0611a002b84e2bd31275975d7e1eb96db9a79442a85305f5d68eb",
+    "urls": [
+      "https://sea-ad-single-cell-profiling.s3.amazonaws.com/PFC/RNAseq/donors_objects/H20.33.008_SEAAD_DFC_RNAseq_final-nuclei.2026-06-22.h5ad"
+    ],
+    "tracks": [
+      "banks"
+    ]
+  },
+  "H20.33.011_SEAAD_DFC_RNAseq_final-nuclei.2026-06-22.h5ad": {
+    "sha256": "2f67d73447cf481436718cabce5d94d7b5a17bd971c2e4376d17e66e95f0a6e4",
+    "urls": [
+      "https://sea-ad-single-cell-profiling.s3.amazonaws.com/PFC/RNAseq/donors_objects/H20.33.011_SEAAD_DFC_RNAseq_final-nuclei.2026-06-22.h5ad"
+    ],
+    "tracks": [
+      "banks"
+    ]
+  },
+  "H20.33.012_SEAAD_DFC_RNAseq_final-nuclei.2026-06-22.h5ad": {
+    "sha256": "867d40d0f7c6a46c45f2242ed127d384f4cb318eb970ede14a5c6497adaef08c",
+    "urls": [
+      "https://sea-ad-single-cell-profiling.s3.amazonaws.com/PFC/RNAseq/donors_objects/H20.33.012_SEAAD_DFC_RNAseq_final-nuclei.2026-06-22.h5ad"
+    ],
+    "tracks": [
+      "banks"
+    ]
+  },
+  "H20.33.013_SEAAD_DFC_RNAseq_final-nuclei.2026-06-22.h5ad": {
+    "sha256": "0bcf7835c23dd17a0c0968d938a8ccfa8fad6676284d35075353b2e147e0544b",
+    "urls": [
+      "https://sea-ad-single-cell-profiling.s3.amazonaws.com/PFC/RNAseq/donors_objects/H20.33.013_SEAAD_DFC_RNAseq_final-nuclei.2026-06-22.h5ad"
+    ],
+    "tracks": [
+      "banks"
+    ]
+  },
+  "H20.33.014_SEAAD_DFC_RNAseq_final-nuclei.2026-06-22.h5ad": {
+    "sha256": "49564d5c2425d0a374d7d59cce47b8abd7446f27708fc6f11b938826f03b3321",
+    "urls": [
+      "https://sea-ad-single-cell-profiling.s3.amazonaws.com/PFC/RNAseq/donors_objects/H20.33.014_SEAAD_DFC_RNAseq_final-nuclei.2026-06-22.h5ad"
+    ],
+    "tracks": [
+      "banks"
+    ]
+  },
+  "gene_id_mapping_snapshot.csv.gz": {
+    "sha256": "b9753d7701e90390b10efecec07021fb06f741527714638765f299fee3873bd8",
+    "urls": [
+      "https://raw.githubusercontent.com/fanjin2020/normcouple-tx/381d49e51fabfbde47e6cb561b3374b5ed990bdf/kernels/coupling/gene_id_mapping_snapshot.csv.gz"
+    ],
+    "tracks": [
+      "cortex"
+    ]
+  },
+  "clinical_marker_mapping.csv": {
+    "sha256": "34789a00a0bb7491288785a5519c41d5acdd03abd0121e452c3b0ee7cc4f581a",
+    "urls": [
+      "https://raw.githubusercontent.com/fanjin2020/normcouple-tx/381d49e51fabfbde47e6cb561b3374b5ed990bdf/publication/input_definitions/clinical_marker_mapping.csv"
+    ],
+    "tracks": [
+      "cortex"
+    ]
+  },
+  "GSE174367_snRNA-seq_cell_meta.csv.gz": {
+    "sha256": "ab1a029deb43196e2bb1fea5907d838885750cfff3850c600c07588c7c7cdb2b",
+    "urls": [
+      "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE174nnn/GSE174367/suppl/GSE174367_snRNA-seq_cell_meta.csv.gz"
+    ],
+    "tracks": [
+      "mixtures",
+      "core"
+    ]
+  },
+  "GSE174367_snRNA-seq_filtered_feature_bc_matrix.h5": {
+    "sha256": "6ba98a1af8772af08c8cdd5e5e63eebb0890daed48cac2e1b8961dcc67069b77",
+    "urls": [
+      "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE174nnn/GSE174367/suppl/GSE174367_snRNA-seq_filtered_feature_bc_matrix.h5"
+    ],
+    "tracks": [
+      "mixtures",
+      "core"
+    ]
+  },
+  "DLPFC_bulk_counts.txt": {
+    "sha256": "290861e3a23fd366fea2bb963c29657cd596f2481a9981bac9669f131420a8c3",
+    "urls": [
+      "https://raw.githubusercontent.com/LieberInstitute/Human_DLPFC_Deconvolution/96131ef436fdaa9a9b2129983ac7bd6868204fc4/processed-data/08_bulk_deconvolution/07_deconvolution_CIBERSORTx_prep/DLPFC_bulk_counts.txt"
+    ],
+    "tracks": [
+      "mixtures"
+    ]
+  },
+  "sample_info.csv": {
+    "sha256": "84f27820c79aff05788974553bc3284f769ffe36dc501a7f143200f3cb5cfb10",
+    "urls": [
+      "https://raw.githubusercontent.com/LieberInstitute/Human_DLPFC_Deconvolution/96131ef436fdaa9a9b2129983ac7bd6868204fc4/processed-data/00_data_prep/sample_info.csv"
+    ],
+    "tracks": [
+      "mixtures"
+    ]
+  },
+  "HALO_cell_type_proportions.csv": {
+    "sha256": "4d3c4bb8a310a39b1cdd92e7f4535fed5bdfb969d25cfd6361e720cf7dd6d74a",
+    "urls": [
+      "https://raw.githubusercontent.com/LieberInstitute/Human_DLPFC_Deconvolution/96131ef436fdaa9a9b2129983ac7bd6868204fc4/processed-data/03_HALO/08_explore_proportions/HALO_cell_type_proportions.csv"
+    ],
+    "tracks": [
+      "mixtures"
+    ]
+  },
+  "library_type.csv": {
+    "sha256": "302e873fed465262b27062be954571bbdb477b7f4f356b5ba35f3dd8ce066daf",
+    "urls": [
+      "https://raw.githubusercontent.com/LieberInstitute/Human_DLPFC_Deconvolution/96131ef436fdaa9a9b2129983ac7bd6868204fc4/processed-data/01_SPEAQeasy/library_type.csv"
+    ],
+    "tracks": [
+      "mixtures"
+    ]
+  }
+}

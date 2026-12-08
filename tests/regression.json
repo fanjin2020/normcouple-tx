@@ -1,0 +1,56 @@
+{
+  "decision_fields": [
+    "gene",
+    "direction",
+    "minimum_parts",
+    "calls_mask",
+    "mandatory_mask",
+    "beta_share_x6",
+    "precision_share_x6",
+    "peers_share_x6"
+  ],
+  "peer_fields": [
+    "gene",
+    "direction",
+    "minimum_peers"
+  ],
+  "joint_fields": [
+    "gene",
+    "linear",
+    "logratio",
+    "two_paths"
+  ],
+  "joint_hash": "66f017fd93a781bcbc07786bb8fe758f380b860e0c0e9b5e65f99d987642b1da",
+  "pairs": {
+    "blood_HC3_all59": {
+      "folder": "blood/all59",
+      "decisions": "ec27b8b4818ae578cb742807ec379c3b1dd7c6203f80a34ed9edc2cb007815fb",
+      "peers": "61c52596a88786650598f22eb50bbcd5e33b1c920154d2f4c621abe276a7bc74"
+    },
+    "blood_HC3_shared_flowcell47": {
+      "folder": "blood/shared_flowcell47",
+      "decisions": "8ca63c99ae2ce1b10f18dfaf3898cf01e1cc30f44e5c27e82c3c9b9156d9ba03",
+      "peers": "8e524d21ecc554abd5c6c068bc14d96d549237770751456e7113d6c2d59ec08f"
+    },
+    "cortex_HC3_LIBD": {
+      "folder": "cortex/LIBD/hc3",
+      "decisions": "54128b448fb696b515a9dfd8894b254ad3e1a383a4007129b7d7f8a6b22ce237",
+      "peers": "ecde17dae3459a246d42fb33e9a5a5c94ba2be4b88c0e3cbeb15169cbf6bf1a3"
+    },
+    "cortex_HC3_SEAAD": {
+      "folder": "cortex/SEAAD/hc3",
+      "decisions": "6bb468560a6763f28b1ae93348874ce1018fd5d2d5c7649c361c16e160968521",
+      "peers": "c388222cb38cd27258ef4e11fe0fc1ab1380dbb7be55bbf53abe9be04e520dfa"
+    },
+    "cortex_voom_LIBD": {
+      "folder": "cortex/LIBD/voom",
+      "decisions": "d65fbb4429d7f5cd761572641a24ed561d031553cdc4787d8084c1a34811590b",
+      "peers": "9d4ad9967c25ef88bb3b1916bd24ed13b87dec851ef6be7d1f3747712e3e2edc"
+    },
+    "cortex_voom_SEAAD": {
+      "folder": "cortex/SEAAD/voom",
+      "decisions": "f81167db1b57ee7b1cfa6718aed913d71a6a65d1d6714694f7492bcf45516e62",
+      "peers": "ea711d08ea797532450a3291b96ee44b295d0ac8f1683c6bff8a3639db8db591"
+    }
+  }
+}

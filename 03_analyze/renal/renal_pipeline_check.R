@@ -1,0 +1,24 @@
+# Independent SVD ridge, patient visit selection, sign convention and paired bootstrap.
+a<-commandArgs(TRUE);tmp<-a[1];out<-a[2];s<-read.csv(file.path(tmp,'samples.csv'),colClasses=c(subject='character'))
+tr<-which(s$split=='Training');te<-which(s$split=='Test');stopifnot(!any(s$subject[te]%in%s$subject[tr]))
+C<-as.matrix(s[c('N','L','M')]);Y<-log((C[tr,1:2]+.5)/(C[tr,3]+.5));w<-1/as.numeric(table(s$subject[tr])[s$subject[tr]]);w<-w/sum(w)
+read0<-function(s)as.matrix(read.csv(file.path(tmp,paste0(s,'.csv')),header=FALSE))
+err<-numeric(2)
+pr<-lapply(seq_along(c('A','B')),function(i){
+ k<-c('A','B')[i];X<-read0(k);mu<-drop(crossprod(w,X[tr,]));Z<-sweep(X,2,mu)
+ sd<-sqrt(drop(crossprod(w,Z[tr,]^2)));Z<-sweep(Z[,sd>1e-8,drop=FALSE],2,sd[sd>1e-8],'/')
+ v<-svd(sqrt(w)*Z[tr,]);ym<-drop(crossprod(w,Y))
+ coef<-v$v%*%((v$d/(v$d^2+.1))*crossprod(v$u,sqrt(w)*sweep(Y,2,ym)))
+ p<-exp(cbind(sweep(Z%*%coef,2,ym,'+'),0));p<-100*p/rowSums(p)
+ err[i]<<-max(abs(p-read0(paste0(k,'_prediction'))));p
+})
+paired<-lapply(split(te,s$subject[te]),function(ix){
+ o<-ix[order(s$visit[ix])];if(!all(0:1%in%s$renal[o]))return(NULL);o[match(0:1,s$renal[o])]
+});P<-do.call(rbind,Filter(Negate(is.null),paired))
+delta<-lapply(c(list(100*C/rowSums(C)),pr),function(v)v[P[,2],]-v[P[,1],])
+dif<-max(abs(do.call(cbind,delta)-as.matrix(read.csv(file.path(out,'renal_pair_compositions.csv')))))
+margin<-function(ix){x<-lapply(delta,function(q)colMeans(q[ix,,drop=FALSE]));L<-function(a,b)sqrt(sum((a-b)^2));min(L(x[[1]],x[[2]]),L(x[[1]],x[[3]]))-L(x[[2]],x[[3]])}
+b<-apply(read0('draws'),1,margin);val<-c(margin(seq_len(nrow(P))),quantile(b,c(.025,.975),type=7))
+r<-read.csv(file.path(out,'renal_discrepancy.csv'));prim<-unlist(r[r$contrast=='min_to_CBC_minus_between_RNA',c('estimate_pp','lo_pp','hi_pp')],use.names=FALSE)
+stopifnot(max(err)<1e-8,dif<1e-8,max(abs(val-prim))<1e-8)
+write.csv(data.frame(training=length(unique(s$subject[tr])),test=length(unique(s$subject[te])),pairs=nrow(P),boot_draws=length(b),max_prediction_error=max(err),max_pair_error=dif,max_margin_or_interval_error=max(abs(val-prim))),file.path(out,'renal_independent_check.csv'),row.names=FALSE)

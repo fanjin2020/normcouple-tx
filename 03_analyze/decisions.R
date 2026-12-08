@@ -1,0 +1,40 @@
+a<-commandArgs(TRUE);stopifnot(length(a)==3L);source("geometry.R")
+v<-read.csv(a[1],colClasses=c(gene="character"))
+if(!("df0"%in%names(v))){
+  k<-read.csv(a[2]);v$df0<-k$df_a;v$df1<-k$df_b
+}
+stopifnot(!anyDuplicated(v$gene),all(is.finite(as.matrix(v[c("beta0","se0","df0","beta1","se1","df1")]))),min(v$se0,v$se1)>0)
+t0<-t2(v$beta0,v$se0,v$df0);t1<-t2(v$beta1,v$se1,v$df1)
+p<-cbind(t0,t2(v$beta1,v$se0,v$df0),t2(v$beta0,v$se1,v$df1),t1)
+gates<-cbind(gate(t0),gate(t1))
+hit<-sapply(0:7,function(k)p[,1+k%%4]<=gates[,1+k%/%4])
+h0<-hit[,1];h1<-hit[,8]
+stopifnot(identical(h0,unname(qbh(t0)<=.05)),identical(h1,unname(qbh(t1)<=.05)))
+dir<-ifelse(h1==h0,"same",ifelse(h1,"gain","loss"))
+nparts<-c(0,1,1,2,1,2,2,3)
+target<-sweep(hit,1,h1,"==")
+minimum<-apply(target,1,function(x)min(nparts[x]))
+bits<-c(1L,2L,4L)
+necessary<-sapply(bits,function(b)rowSums(target[,bitwAnd(0:7,b)==0L,drop=FALSE])==0)
+shares<-sapply(bits,function(b){
+  k<-(0:7)[bitwAnd(0:7,b)==0L]
+  drop((hit[,k+b+1L,drop=FALSE]-hit[,k+1L,drop=FALSE])%*%c(2,1,2)[nparts[k+1L]+1L])
+})
+stopifnot(all(rowSums(shares)==6*(h1-h0)))
+z<-data.frame(gene=v$gene,p0=t0,p1=t1,q0=qbh(t0),q1=qbh(t1),gate0=gates[,1],gate1=gates[,2],direction=dir,minimum_parts=minimum,calls_mask=drop(hit%*%(2^(0:7))),p_beta=p[,2],p_precision=p[,3],mandatory_mask=drop(necessary%*%bits),beta_share_x6=shares[,1],precision_share_x6=shares[,2],peers_share_x6=shares[,3])
+write.csv(z,gzfile(file.path(a[3],"decisions.csv.gz")),row.names=FALSE)
+write.csv(data.frame(family=nrow(z),base=sum(h0),adjusted=sum(h1),gain=sum(dir=="gain"),loss=sum(dir=="loss")),file.path(a[3],"endpoint_summary.csv"),row.names=FALSE)
+write.csv(as.data.frame(table(direction=dir,minimum_parts=minimum)),file.path(a[3],"cube_counts.csv"),row.names=FALSE)
+tmp<-rowSums(hit[,2:7]!=h0)>0
+opposing<-rowSums(shares*(h1-h0)<0)>0
+cs<-do.call(rbind,lapply(c("gain","loss","same"),function(k){
+  s<-dir==k
+  data.frame(direction=k,genes=sum(s),one_part_suffices=sum(s&minimum==1),two_minimum=sum(s&minimum==2),all_three_needed=sum(s&minimum==3),beta_necessary=sum(s&necessary[,1]),precision_necessary=sum(s&necessary[,2]),peers_necessary=sum(s&necessary[,3]),opposing_average_component=sum(s&opposing),temporary_change_with_same_endpoints=if(k=="same")sum(s&tmp) else 0)
+}))
+write.csv(cs,file.path(a[3],"attribution.csv"),row.names=FALSE)
+armhits<-apply(p,2,function(v)qbh(v)<=.05)
+armnames<-c("base","beta_only","se_only","both")
+write.csv(data.frame(arm=armnames,planned=length(h0),discoveries=colSums(armhits),gains=colSums(armhits&!h0),losses=colSums(!armhits&h0),changed=colSums(armhits!=h0)),file.path(a[3],"four_workflows.csv"),row.names=FALSE)
+cross<-dir!="same"; bybeta<-armhits[,2]==h1; byse<-armhits[,3]==h1
+how<-ifelse(bybeta&byse,"either_alone",ifelse(bybeta,"beta_only",ifelse(byse,"se_only","only_jointly")))
+write.csv(as.data.frame(table(direction=factor(dir[cross],levels=c("gain","loss")),class=factor(how[cross],levels=c("beta_only","se_only","either_alone","only_jointly")))),file.path(a[3],"four_workflow_classes.csv"),row.names=FALSE)

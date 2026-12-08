@@ -1,0 +1,26 @@
+a<-commandArgs(TRUE);stopifnot(length(a)==4L)
+source("geometry.R")
+p<-a[1];ref<-a[2];out<-a[3];mode<-a[4]
+rd<-function(name,...)read.csv(file.path(p,name),check.names=FALSE,...)
+s<-rd("samples.csv");g<-rd("genes.csv",colClasses="character")$gene
+P<-lapply(c("A","B"),function(i){
+  f<-rd(file.path(ref,paste0(i,".csv")));stopifnot(identical(f$sample_id,s$sample_id))
+  z<-as.matrix(f[-1]);rownames(z)<-s$sample_id;stopifnot(min(z)>=0,max(abs(rowSums(z)-1))<1e-8);z
+})
+C<-cbind(intercept=1,age=as.numeric(scale(s$age)),male=s$male)
+if(mode=="hc3"){
+  stopifnot(as.character(getRversion())=="4.4.2")
+  Y<-matrix(readBin(file.path(p,"y.bin"),"double",nrow(s)*length(g),size=8,endian="little"),nrow(s),byrow=TRUE)
+  fs<-lapply(P,function(q)fit_many(prep_fit(design(s$exposure,C,q)),Y))
+  z<-data.frame(gene=g,beta0=fs[[1]]$beta,se0=fs[[1]]$se,df0=fs[[1]]$df,beta1=fs[[2]]$beta,se1=fs[[2]]$se,df1=fs[[2]]$df)
+}else{
+  libs<-strsplit(Sys.getenv("NCT_VOOM_LIBS"),.Platform$path.sep,fixed=TRUE)[[1]]
+  if(length(libs)) .libPaths(c(libs,.libPaths()))
+  stopifnot(mode=="voom",as.character(getRversion())=="4.5.3",as.character(packageVersion("limma"))=="3.66.0",as.character(packageVersion("statmod"))=="1.5.2")
+  source("voom.R")
+  bg<-rd("background.csv",colClasses="character")$gene;X<-matrix(readBin(file.path(p,"counts.bin"),"integer",nrow(s)*length(bg),size=4,endian="little"),length(bg),dimnames=list(bg,s$sample_id))
+  meta<-data.frame(sample_id=s$sample_id,exposure=s$exposure,cov_age=C[,2],cov_sex=s$male,effective_library=scan(file.path(p,"tmm.txt"),quiet=TRUE))
+  v<-clinical_voom(list(counts=X,sample_info=meta,fractions_tmm=P[[1]],fractions_mrn=P[[2]],test_genes=g))$records
+  z<-data.frame(gene=g,beta0=v$tmm.beta,se0=v$tmm.se,df0=v$tmm.df,beta1=v$mrn.beta,se1=v$mrn.se,df1=v$mrn.df)
+}
+write.csv(z,file.path(out,"estimates.csv"),row.names=FALSE)
