@@ -1,0 +1,7 @@
+* -text
+*.py text eol=lf
+*.R text eol=lf
+*.sh text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+# Numerical reference CSV/TSV/JSON are byte-identified; no checkout conversion.
