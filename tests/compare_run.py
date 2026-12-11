@@ -35,11 +35,15 @@ def full_inventory(work):
                 require(plan["dependencies"]["predecessor"]==driver.digest(predecessor),str(folder)+": wrong predecessor")
             if stage=="analyze" and track in ("cortex","blood"):
                 require(plan["with_voom" if track=="cortex" else "with_edger"],track+": missing optional full-run branch")
+            if stage=="figures" and track=="cortex":
+                require(plan["dependencies"].get("prepared")==driver.digest(work/"prepared/cortex/.completed.json"),"Wrong cortical design for figure geometry")
     for name in [*(f"Figure_{i}" for i in range(1,6)),*(f"Figure_S{i}" for i in range(1,6)),"Graphical_Abstract"]:
         for ext in (".pdf",".png"):
             p=work/"paper_outputs"/(name+ext);require(p.is_file() and p.stat().st_size>0,str(p))
     for name in ("tradeoffs.csv", "endpoint_peer_comparison.csv"):
         require((work/"paper_outputs"/name).is_file(),f"Missing assembled table: {name}")
+    for name in ("geometry_donor","mea1_interval_decisions","ascl1_cube","path_membership","first_witness_bins","ascl1_minimum","ascl1_replacements","angle_rings","flow_gene_differences"):
+        require((work/"paper_outputs/source_data"/(name+".csv")).is_file(),f"Missing figure source data: {name}")
     dest=work/"paper_outputs";seal=json.loads((dest/".completed.json").read_bytes())
     require(seal["version"]==version and seal["files"]==driver.write_tree(dest),"Assembled figures or numeric table changed")
     require(seal["inputs"]=={f"{kind}/{tr}":driver.digest(work/kind/tr/".completed.json") for tr in ("cortex","blood","mixtures","flow","core") for kind in ("results","figures")},"Wrong source for assembled figures")
