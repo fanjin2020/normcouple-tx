@@ -1,242 +1,178 @@
-"""Draw Figures 3, 4, S3 and S4 from the current fit and simulation summaries."""
-from __future__ import annotations
-
-from collections import defaultdict
-
-
+"""Peer attribution and exposure-oriented fraction errors (main Figures 3 and 4)."""
+import numpy as np
 import matplotlib as mpl
-mpl.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
-from matplotlib.transforms import Bbox
-import numpy as np
+from style import ALPHA, BLUE, EDGE, GRID, INK, MUTED, ORANGE, TEAL, guides, one, save, text, title, write
 
-INK, MUTED = "#202D39", "#5E6B77"
-BROAD, FIXED = "#B6533D", "#276A83"
-ALIGNED, ORTH = "#B6533D", "#267C6C"
-PART = ("#416581", "#8BA5B1", "#C75E42")
-GRID = "#E3E8EC"
-
-PAIR = (
-    ("cortex_HC3_LIBD", "loss", "LIBD HC3"),
-    ("cortex_HC3_SEAAD", "loss", "SEA-AD HC3"),
-    ("cortex_voom_LIBD", "loss", "LIBD voom"),
-    ("cortex_voom_SEAAD", "loss", "SEA-AD voom"),
-    ("blood_HC3_all59", "gain", "Blood, all donors"),
-    ("blood_HC3_shared_flowcell47", "gain", "Blood, shared flow cell"),
-)
-
-mpl.rcParams.update({
-    "font.family": "sans-serif", "font.sans-serif": ["Arial", "DejaVu Sans"],
-    "font.size": 8.5, "axes.labelsize": 8.5, "axes.titlesize": 9.2,
-    "axes.titleweight": "bold", "axes.labelcolor": INK, "axes.edgecolor": MUTED,
-    "text.color": INK, "xtick.color": MUTED, "ytick.color": INK, "axes.linewidth": .7,
-    "xtick.major.size": 3, "ytick.major.size": 0, "axes.spines.top": False,
-    "axes.spines.right": False, "pdf.fonttype": 42, "axes.unicode_minus": False,
-    "savefig.facecolor": "white", "figure.facecolor": "white",
-})
+PAIR=(("cortex_HC3_LIBD","loss","LIBD, HC3"),("cortex_HC3_SEAAD","loss","SEA-AD, HC3"),
+      ("cortex_voom_LIBD","loss","LIBD, voom"),("cortex_voom_SEAAD","loss","SEA-AD, voom"),
+      ("blood_HC3_all59","gain","Blood, all donors"),("blood_HC3_shared_flowcell47","gain","Blood, shared flow cell"))
 
 
-def heading(ax, letter, title):
-    ax.set_title(f"{letter}  {title}", loc="left", pad=8, color=INK)
-    ax.set_axisbelow(True)
-
-
-def save(fig, prefix, vertical_padding=None):
-    bbox = None
-    if vertical_padding is not None:
-        bottom, top = vertical_padding
-        width, height = fig.get_size_inches()
-        bbox = Bbox.from_bounds(0, -bottom, width, height + bottom + top)
-    fig.savefig(prefix.with_suffix(".pdf"), bbox_inches=bbox,
-                metadata={"Creator":"Matplotlib", "CreationDate":None, "ModDate":None})
-    fig.savefig(prefix.with_suffix(".png"), dpi=450, bbox_inches=bbox)
-    plt.close(fig)
-
-
-def draw_alignment(source, results, out):
-    summary = source["alignment"]
-    vals = {tuple(r[k] for k in ("direction", "probe", "outcome", "method", "metric")): r for r in summary}
-    assert len(vals) == len(summary)
-    dirs, panel = ("Astro", "Micro"), ("count_broad", "count_fixed")
-    geo = {r["arm"]: r for r in results["direction_geometry.csv"] if r["geometry"] == "TMM_binary"}
-    cr = {r["dose"]: r for r in results["direction_paired_contrasts.csv"]
-          if (r["geometry"], r["scenario"]) == ("TMM_binary", "null")}
-
-    def pick(d, m, metric, when):
-        a = vals[d, when, "null", m, metric]
-        assert int(a["n_finite_donors"]) == 12
-        u = 100 if metric == "fdp" else 1
-        return [u * float(a[k]) for k in ("mean", "donor_low", "donor_high")]
-
-    fig, axes = plt.subplots(2, 2, figsize=(6.35, 4.72))
-    fig.subplots_adjust(left=.204, right=.977, top=.855, bottom=.12, hspace=.84, wspace=.47)
-    ax, bx, cx, dx = axes.ravel()
-    heading(ax, "A", "Library probe")
-    yy = [3.1, 2.25, 1.08, .23]
-    for j, (d, m) in enumerate((d, m) for d in dirs for m in panel):
-        x, *_ = pick(d, m, "fdp", "baseline")
-        y, *_ = pick(d, m, "fdp", "measured_test")
-        c = (BROAD, FIXED)[j % 2]
-        ax.hlines(yy[j], x, y, color=c, linewidth=1.55)
-        ax.scatter(x, yy[j], s=26, facecolors="white", edgecolors=c, marker="s", linewidths=1.05, zorder=3)
-        ax.scatter(y, yy[j], s=22, color=c, zorder=4)
-    ax.axvline(5, color=MUTED, lw=.8, ls=(0, (3, 3)), zorder=0)
-    ax.set(xlim=(0, 68), ylim=(-.14, 3.46), xticks=[0,20,40,60], yticks=yy,
-           yticklabels=["Astrocytic / broad", "Astrocytic / fixed", "Microglial / broad", "Microglial / fixed"],
-           xlabel="Global-null FDR (%)")
-    ax.tick_params(axis="y", labelsize=7.4)
-    ax.spines["left"].set_visible(False)
-
-    def errplot(aa, letter, title, metric, ticks, xmax):
-        heading(aa, letter, title)
-        for j, d in enumerate(dirs):
-            for k, m in enumerate(panel):
-                v, l, h = pick(d, m, metric, "measured_test")
-                c = (BROAD, FIXED)[k]
-                ypos = 1-j + (.115 if not k else -.115)
-                aa.errorbar(v, ypos, xerr=[[v-l], [h-v]], fmt=("o" if not k else "s"),
-                            color=c, ms=4, mfc=(c if not k else "white"), capsize=2.2, lw=1.05)
-        aa.set(xlim=(0, xmax), ylim=(-.35,1.35), yticks=[1,0], yticklabels=["Astrocytic", "Microglial"], xticks=ticks)
-        aa.spines["left"].set_visible(False)
-        aa.xaxis.grid(color=GRID, linewidth=.7)
-    errplot(bx, "B", "Overall fraction error", "rmse", [0,.05,.10,.15], .16)
-    bx.set_xlabel("RNA-fraction RMSE")
-    errplot(cx, "C", "Error aligned with exposure", "common_axis_error_norm", [0,.05,.10,.15,.20], .228)
-    cx.set_xlabel("Exposure-aligned error norm")
-
-    heading(dx, "D", "Matched-RMSE stress test")
-    for label, color, col in [("Aligned", ALIGNED, "aligned_fdr"), ("Orthogonal", ORTH, "orth_fdr")]:
-        dx.plot([0,1], [100*float(cr[x][col]) for x in ("low","high")], marker=("o" if label=="Aligned" else "s"),
-                ms=4.4, lw=1.35, color=color, label=label)
-    dx.axhline(5,color=MUTED,lw=.8,ls=(0,(3,3)),zorder=0)
-    dx.set(xlim=(-.25,1.25), ylim=(-3,108), xticks=[0,1],
-           xticklabels=[f"{float(geo[f'aligned_plus_{d}']['rmse']):.5f}" for d in ("low","high")],
-           yticks=[0,25,50,75,100], xlabel="Matched RNA-fraction RMSE", ylabel="FDR (%)")
-    dx.yaxis.grid(color=GRID,lw=.7)
-    dx.legend(loc="center left", bbox_to_anchor=(.03,.48), frameon=False, fontsize=7.1,
-              handlelength=1.25, labelspacing=.34, borderaxespad=0)
-    keys = [
-        Line2D([],[], color=MUTED, marker="s", mfc="white", ms=4, ls="", label="Before probe"),
-        Line2D([],[], color=MUTED, marker="o", ms=4, ls="", label="After probe"),
-        Patch(facecolor=BROAD,label="Broad panel"), Patch(facecolor=FIXED,label="Fixed markers"),
-    ]
-    fig.legend(handles=keys, ncol=4, loc="upper center", bbox_to_anchor=(.57,.974),
-               frameon=False, handlelength=1.05, columnspacing=1.25, fontsize=8)
-    save(fig, out / "Figure_4", vertical_padding=(.10, .08))
-
-
-def draw_attribution(source, results, out):
-    budgets = defaultdict(list)
-    for r in results["budget_gene_witness.csv"]:
-        k = int(r["minimum_peers"])
-        if k:
-            budgets[r["pair"], r["direction"]].append(k)
-    cube = {(r["pair"],r["direction"]):r for r in results["cube_summary.csv"]}
-    g = next(r for r in source["worked"] if r["gene"] == "429")
-    wr = next(r for r in results["budget_gene_witness.csv"]
-              if r["pair"]=="cortex_HC3_LIBD" and r["gene"]=="429")
-    assert int(wr["minimum_peers"]) > 0
-    x0,x1,g0,g1 = map(float, [g["p0"],g["p1"],g["gate0"],g["gate1"]])
-    fig = plt.figure(figsize=(6.34,4.55))
-    spec=fig.add_gridspec(2,2,left=.213,right=.947,top=.868,bottom=.123,
-                          height_ratios=[1.67,1],wspace=.43,hspace=.84)
-    ax=fig.add_subplot(spec[0,0]); bx=fig.add_subplot(spec[0,1])
-    cx=fig.add_subplot(spec[1,:])
-    tt=np.arange(6)[::-1]
-    rowlabels=[label for _,_,label in PAIR]
-    heading(ax,"A","Peer replacements")
-    heading(bx,"B","Components needed")
-    for j,(pair,move,_) in enumerate(PAIR):
-        key=(pair,move)
-        q1,med,q3=np.quantile(budgets[key],[.25,.5,.75])
-        col = FIXED if move=="loss" else ORTH
-        ax.hlines(tt[j],q1,q3,color=col,lw=1.45)
-        ax.scatter(med,tt[j],s=27,color=col,marker=("o" if move=="loss" else "s"),zorder=3)
-        total=int(cube[key]["genes"])
+def draw_attribution(parts,peers,p,out):
+    f=plt.figure(figsize=(7.3,5.15))
+    title(f,.058,.933,"A","Peer changes required")
+    title(f,.520,.933,"B","Minimum components needed")
+    ax=f.add_axes([.207,.606,.238,.23]);bx=f.add_axes([.556,.606,.355,.23])
+    labels=[];collect=[]
+    for j,(pair,direction,label) in enumerate(PAIR):
+        group=[r for r in peers if (r["pair"],r["direction"])==(pair,direction)]
+        if len(group)!=len({r["gene"] for r in group}): raise ValueError("Duplicate peer witnesses")
+        budgets=[int(r["minimum_peers"]) for r in group if int(r["minimum_peers"])>0]
+        lo,med,hi=np.percentile(budgets,[25,50,75]);y=5-j
+        c=BLUE if direction=="loss" else TEAL
+        labels.append(label)
+        ax.hlines(y,lo,hi,color=c,lw=2)
+        ax.scatter(med,y,s=25,color=c,marker="o" if direction=="loss" else "s",zorder=3)
+        b=one(parts,pair=pair,direction=direction)
+        ns=[int(b[k]) for k in ("one_part_suffices","two_minimum","all_three_needed")]
+        total=int(b["genes"])
+        assert len(group)==sum(ns)==total
         start=0
-        for k,c in zip(("one_part_suffices","two_minimum","all_three_needed"),PART):
-            f=100*int(cube[key][k])/total
-            bx.barh(tt[j],f,left=start,height=.52,color=c,linewidth=0)
-            start += f
-        bx.text(102,tt[j],f"{total:,}",va="center",fontsize=7.3,color=MUTED)
-    ax.set(xscale="log",xlim=(10,1200),xticks=[10,100,1000],yticks=tt,ylim=(-.55,5.6),
-           yticklabels=rowlabels,xlabel="Minimum other genes")
-    ax.set_xticklabels(["10","100","1,000"])
-    ax.spines["left"].set_visible(False)
-    ax.tick_params(axis="y",labelsize=8)
-    ax.xaxis.grid(color=GRID,lw=.75)
-    bx.set(xlim=(0,122),ylim=(-.55,5.6),yticks=[],xticks=[0,25,50,75,100],
-           xlabel="Crossings in that direction (%)")
-    bx.spines["left"].set_visible(False)
-    bx.xaxis.grid(color=GRID,lw=.75,zorder=0)
-    fig.legend(handles=[Patch(facecolor=c,label=nm) for c,nm in zip(PART,("1 component","2 components","3 components"))],
-               ncol=3,loc="upper center",bbox_to_anchor=(.70,.981),frameon=False,fontsize=7.1,
-               handletextpad=.33,columnspacing=1.1,handlelength=.9)
-    heading(cx,"C","ASCL1: cortical discovery loss")
-    cx.axvspan(g1,g0,color="#E4EEF2",zorder=0)
-    for x,nm in ((g1,"MRN cutoff"),(g0,"TMM cutoff")):
-        cx.vlines(x,-.12,1.30,color=MUTED,lw=.9,ls=(0,(3,2)),zorder=1)
-        cx.text(x,1.36,nm,ha="center",va="bottom",fontsize=7.4,color=MUTED)
-    for x,u,m,c in [(x0,1.0,"o",FIXED),(x1,.29,"s",BROAD)]:
-        cx.scatter(x,u,s=30,marker=m,color=c,zorder=4)
-        cx.text(x+.000062,u,f"{x:.5f}",va="center",ha="left",fontsize=7.6,color=c)
-    cx.set(xlim=(.00592,.0089),ylim=(-.12,1.66),xticks=[.006,.007,.008],yticks=[1.0,.29],
-           yticklabels=["TMM raw p","MRN raw p"],xlabel="Raw p value or conditional BH cutoff")
-    cx.spines["left"].set_visible(False)
-    save(fig,out/"Figure_3",vertical_padding=(.10,.12))
+        for n,col in zip(ns,(BLUE,"#8cafa9",ORANGE)):
+            bx.barh(y,100*n/total,left=start,height=.58,color=col)
+            start+=100*n/total
+        bx.text(101.7,y,f"{total:,}",va="center",fontsize=6.8)
+        collect.append((pair,direction,total,len(budgets),lo,med,hi,*ns))
+    ax.set(xscale="log",xticks=[10,100,1000],xticklabels=["10","100","1,000"],
+           ylim=(-.6,5.6),yticks=np.arange(6)[::-1],yticklabels=labels,xlabel="Minimum peers (median and IQR)")
+    bx.set(xlim=(0,120),ylim=(-.6,5.6),yticks=[],xticks=[0,50,100],xlabel="Endpoint crossings (%)")
+    for a in (ax,bx): a.spines["left"].set_visible(False);guides(a)
+    ax.tick_params(axis="y",length=0)
+    text(f,.075,.877,"Cortical losses and whole-blood gains",7,color=MUTED)
+    f.legend(handles=[Patch(color=c,label=s) for c,s in zip((BLUE,"#8cafa9",ORANGE),("One","Two","Three"))],
+             loc="center",bbox_to_anchor=(.73,.875),ncol=3,fontsize=6.8,handlelength=.9,columnspacing=1.2)
+    title(f,.058,.467,"C",r"$\mathit{ASCL1}$ at the two peer cutoffs")
+    title(f,.520,.467,"D",f"Why the minimum is {p['minimum']:,}")
+    cx=f.add_axes([.166,.172,.275,.185])
+    lo,hi=sorted(p["gates"])
+    cx.axvspan(lo,hi,color="#e5eff0")
+    for g,col,lab in zip(p["gates"],(TEAL,ORANGE),("TMM","MRN")):
+        cx.axvline(g,color=col,ls=(0,(3,2)),lw=1.)
+        cx.text(g,1.02,f"{lab}\n{g:.5f}",transform=cx.get_xaxis_transform(),ha="center",color=col,fontsize=7)
+    for y,x,col,marker in ((1,p["p0"],TEAL,"o"),(0,p["p1"],ORANGE,"s")):
+        cx.scatter(x,y,s=26,color=col,marker=marker);cx.annotate(f"{x:.5f}",(x,y),xytext=(5,3),
+                    textcoords="offset points",fontsize=7.2,color=INK)
+    pad=(hi-lo)*.18
+    cx.set(yticks=[1,0],yticklabels=[r"TMM $p$",r"MRN $p$"],ylim=(-.5,1.5),xlim=(lo-pad,hi+pad),
+           xlabel=r"Raw $p$ or conditional BH cutoff")
+    cx.xaxis.set_major_locator(mpl.ticker.MaxNLocator(4));cx.xaxis.set_major_formatter(mpl.ticker.FormatStrFormatter("%.3f"))
+    cx.spines["left"].set_visible(False);cx.tick_params(axis="y",length=0)
+    dx=f.add_axes([.582,.177,.354,.185])
+    rank=p["ranks"];ir=p["ir"];rr=int(rank[ir]);p1=p["p1"]
+    # A loss requires a negative surplus at every BH rank eligible for the target.
+    left=max(0,ir-25);right=min(len(rank),ir+max(90,int(.013*len(rank))))
+    sl=slice(left,right)
+    first_eligible=rank[np.searchsorted(p["cut"],p1,side="left")]
+    shaded=rank[left]<first_eligible
+    if shaded:
+        dx.axvspan(rank[left],first_eligible,color="#eef2f4",zorder=0)
+    for v,col,ls,label in zip(p["margins"],(TEAL,ORANGE,"#687784"),("-","-",(0,(2,2))),
+                              ("TMM peers","Witness swaps","All MRN peers")):
+        dx.step(rank[sl],v[sl],where="mid",color=col,lw=1.,ls=ls,label=label)
+    dx.axhline(0,color=INK,lw=.75,ls=(0,(3,2)));dx.axvline(rr,color="#8b999d",lw=.6)
+    a,b=p["margins"][:2,ir]
+    dx.scatter([rr,rr],[a,b],s=12,color=[TEAL,ORANGE],zorder=4)
+    dx.set(xlim=(rank[left],rank[right-1]),xlabel="BH rank",ylabel="BH surplus (count minus rank)")
+    dx.xaxis.set_major_locator(mpl.ticker.MaxNLocator(4,integer=True));guides(dx,"y")
+    dx.legend(loc="lower left",bbox_to_anchor=(-.04,1.04),ncol=3,fontsize=5.9,handlelength=1.1,columnspacing=.8,borderaxespad=0)
+    foot=f"At rank {rr:,}: {a:+d} before, {b:+d} after the witness swaps."
+    if shaded:
+        foot+="\n"+r"Shaded ranks cannot admit $\mathit{ASCL1}$."
+    text(f,.55,.064,foot,7.0,color=MUTED)
+    write(out/"source_data/peer_summary.csv",("pair","direction","all","positive","q1","median","q3","one","two","three"),collect)
+    save(f,out,"Figure_3","Components and peer replacements behind cortical and blood BH crossings")
 
 
-def draw_paired_direction(results,out):
-    rows = results["direction_paired_contrasts.csv"]
-    get={(r["geometry"],r["scenario"],r["dose"]):r for r in rows}
-    keys=("TMM_binary","MRN_binary","TMM_orthogonalized","MRN_orthogonalized")
-    names=("TMM, binary","MRN, binary","TMM, orthogonalized","MRN, orthogonalized")
-    fig,axes=plt.subplots(1,2,figsize=(6.3,2.55))
-    fig.subplots_adjust(left=.246,right=.978,top=.785,bottom=.24,wspace=.44)
-    for ax,sc,letter,title in zip(axes,("null","sparse"),("A","B"),("Global null","Sparse alternatives")):
-        heading(ax,letter,title)
-        for j,k in enumerate(keys):
-            for z,dose in enumerate(("low","high")):
-                r = get[k,sc,dose]
-                m,l,h = (100*float(r[f]) for f in ("difference","lo","hi"))
-                ax.errorbar(m,3-j+(.126 if z==0 else -.126),xerr=[[m-l],[h-m]],fmt=("o" if z==0 else "s"),
-                            color=(FIXED if z==0 else BROAD),ms=4,lw=1.05,capsize=2.1)
-        ax.set(xlim=(0,102),ylim=(-.42,3.46),xticks=[0,25,50,75,100],yticks=[3,2,1,0],
-               yticklabels=names if letter=="A" else [],xlabel="Aligned minus orthogonal FDR (pp)")
-        ax.spines["left"].set_visible(False)
-        ax.xaxis.grid(color=GRID,lw=.75)
-    fig.legend(handles=[
-        Line2D([],[],marker="o",ls="",color=FIXED,label="25% of feasible amplitude"),
-        Line2D([],[],marker="s",ls="",color=BROAD,label="75% of feasible amplitude"),
-    ],loc="upper center",ncol=2,frameon=False,bbox_to_anchor=(.64,1.0),fontsize=7.6,columnspacing=1.3)
-    save(fig,out/"Figure_S3")
-
-
-def draw_angle(results,out):
-    tab=results["angle_summary.csv"]
-    fig,axes=plt.subplots(1,2,figsize=(6.3,2.85))
-    fig.subplots_adjust(left=.12,right=.973,bottom=.205,top=.75,wspace=.55)
-    cols=("#779CB3","#2C766A","#BC5743")
-    for ax,scenario,letter,title in zip(axes,("null","sparse"),"AB",("Global null","Sparse effects")):
-        heading(ax,letter,title)
-        for dose,col,marker in zip((.05,.10,.25),cols,"os^"):
-            rs=sorted([r for r in tab if r["scenario"]==scenario and float(r["dose"])==dose],
-                      key=lambda r:float(r["angle"]))
-            angle=[float(q["angle"]) for q in rs]
-            val=[100*float(q["fdr"]) for q in rs]
-            se=[196*float(q["fdr_mcse"]) for q in rs]
-            ax.errorbar(angle,val,yerr=se,fmt=marker+"-",color=col,lw=1.2,ms=4.0,capsize=2)
-        ax.axhline(5,color=MUTED,ls=(0,(3,3)),lw=.8)
-        ax.set(xticks=[0,22.5,45,67.5,90],xticklabels=["0","22.5","45","67.5","90"],
-               xlim=(-4,94),ylim=(-1,100 if letter=="A" else 40),
-               xlabel="Angle from exposure (degrees)",ylabel="False discovery rate (%)")
-        ax.yaxis.grid(color=GRID,lw=.7)
-    doses=(.05,.10,.25)
-    values=[np.array([float(v["rmse"]) for v in tab if float(v["dose"])==d]) for d in doses]
-    if any(not len(v) or not np.allclose(v,v[0],rtol=1e-9) for v in values):raise ValueError("RMSE differs across angles at fixed amplitude")
-    fig.legend(handles=[Line2D([],[],color=c,marker=m,ms=4,label=f"RMSE {a:.5f}")
-                        for c,m,a in zip(cols,"os^",(v[0] for v in values))],
-               loc="upper center",bbox_to_anchor=(.53,.988),frameon=False,ncol=3,fontsize=7.5)
-    save(fig,out/"Figure_S4")
+def draw_alignment(summary,geo,paired,angles,out):
+    f=plt.figure(figsize=(7.3,5.35))
+    for x,y,l,t in ((.055,.938,"A","Measured library probe"),(.550,.938,"B","Overall fraction error"),
+                    (.055,.589,"C","Exposure-aligned error"),(.550,.589,"D","Matched RMSE, two doses"),
+                    (.055,.293,"E","Turning the error away from exposure")):
+        title(f,x,y,l,t)
+    a=f.add_axes([.198,.724,.246,.141]);b=f.add_axes([.680,.724,.242,.141])
+    c=f.add_axes([.198,.419,.246,.114]);d=f.add_axes([.665,.420,.253,.110])
+    ordered=(("Astro","count_broad"),("Astro","count_fixed"),("Micro","count_broad"),("Micro","count_fixed"))
+    def pick(direction,method,probe,metric):
+        r=one(summary,direction=direction,method=method,outcome="null",probe=probe,metric=metric)
+        if int(r["n_finite_donors"])!=12: raise ValueError("Unexpected number of contributing mixture donors")
+        return np.array([float(r[k]) for k in ("mean","donor_low","donor_high")])
+    mids=[];doses=[]
+    for j,(direction,method) in enumerate(ordered):
+        col=ORANGE if method=="count_broad" else TEAL
+        u=100*pick(direction,method,"baseline","fdp")[0];v=100*pick(direction,method,"measured_test","fdp")[0]
+        pos=3-j;a.hlines(pos,u,v,color=col,lw=1.4)
+        a.scatter(v,pos,s=23,facecolor=col,edgecolor="white",lw=.4,zorder=3)
+        a.scatter(u,pos,s=31,marker="s",facecolor="none",edgecolor=col,lw=1,zorder=4)
+        for ax,metric in ((b,"rmse"),(c,"common_axis_error_norm")):
+            m,lo,hi=pick(direction,method,"measured_test",metric)
+            ax.hlines(pos,lo,hi,color=col,lw=1.45)
+            ax.plot(m,pos,marker="o" if j%2==0 else "s",color=col,mfc=col if j%2==0 else "white",ms=4.5)
+            mids.append((direction,method,metric,m,lo,hi))
+        doses.append((direction,method,u,v))
+    names=["Astro / broad","Astro / fixed","Micro / broad","Micro / fixed"]
+    for ax,label in ((a,"Global-null FDR (%)"),(b,"RNA-fraction RMSE"),(c,"Exposure-aligned error norm")):
+        ax.set(yticks=[3,2,1,0],yticklabels=names,ylim=(-.65,3.65),xlabel=label)
+        ax.tick_params(axis="y",labelsize=6.7,length=0)
+        ax.spines["left"].set_visible(False);guides(ax)
+    a.axvline(100*ALPHA,ls="--",lw=.7,color=MUTED)
+    a.set_xlim(left=-1)
+    for ax in (b,c):ax.set_xlim(left=0)
+    threshold=100*ALPHA
+    old=[]
+    for j,dose in enumerate(("low","high")):
+        r=one(paired,geometry="TMM_binary",scenario="null",dose=dose)
+        geom=[v for v in geo if v["geometry"]=="TMM_binary" and v["arm"].endswith("_"+dose)]
+        vals=np.array([float(v["rmse"]) for v in geom])
+        if len(vals)!=4 or not np.allclose(vals,vals[0],rtol=1e-10):raise ValueError("Unmatched directional RMSE")
+        av,ov=(100*float(r[k]) for k in ("aligned_fdr","orth_fdr"))
+        d.scatter(av,j+.10,color=ORANGE,s=24);d.scatter(ov,j-.10,facecolor="white",edgecolor=TEAL,marker="s",s=21)
+        old.append((vals[0],av,ov))
+    d.axvline(threshold,color=MUTED,lw=.7,ls="--")
+    d.set(xlim=(-3,104),yticks=[0,1],yticklabels=[f"{v[0]:.5f}" for v in old],ylim=(-.7,1.7),xlabel="Global-null FDR (%)")
+    guides(d);d.tick_params(axis="y",length=0,labelsize=6.7)
+    text(f,.580,.546,"RMSE",6.6,color=MUTED)
+    d.legend(handles=[Line2D([],[],ls="",marker=m,mfc=fc,mec=col,label=s,ms=4.1) for m,fc,col,s in
+              (("o",ORANGE,ORANGE,"Aligned"),("s","white",TEAL,"Orthogonal"))],
+              loc="lower right",bbox_to_anchor=(1,1.0),ncol=2,fontsize=6.1,handletextpad=.1,columnspacing=.6,borderaxespad=0)
+    text(f,.058,.888,"Open square: before   /   point: after",6.5,color=MUTED)
+    # Equal-radius comparisons use the measured RMSE, not the nominal dose.
+    rings=[]
+    for dose in sorted({float(r["dose"]) for r in angles if r["scenario"]=="null" and float(r["dose"])>0}):
+        rs=sorted((r for r in angles if r["scenario"]=="null" and float(r["dose"])==dose),key=lambda r:float(r["angle"]))
+        degrees=np.array([float(r["angle"]) for r in rs]);rm=np.array([float(r["rmse"]) for r in rs])
+        if len(set(degrees))!=len(rs) or not np.allclose(rm,rm[0],rtol=1e-10) or not np.all((degrees>=0)&(degrees<=90)):
+            raise ValueError("Angle scan is not a unique equal-RMSE comparison")
+        rings.append((dose,rm[0],degrees,np.array([100*float(r["fdr"]) for r in rs])))
+    assert rings and all(np.array_equal(r[2],rings[0][2]) for r in rings)
+    # A true quarter circle: radius is RMSE; fill is empirical FDR. No interpolation.
+    e=f.add_axes([.140,.055,.210,.189])
+    e.set_aspect("equal",adjustable="box")
+    maxr=max(v[1] for v in rings)
+    theta=np.linspace(0,np.pi/2,91);cmap=mpl.colormaps["inferno_r"];norm=mpl.colors.Normalize(0,100)
+    for ang in rings[0][2]:
+        u=np.deg2rad(ang)
+        e.plot([0,maxr*np.cos(u)],[0,maxr*np.sin(u)],color=GRID,lw=.5,zorder=0)
+    for dose,rm,ang,fdr in rings:
+        e.plot(rm*np.cos(theta),rm*np.sin(theta),color=EDGE,lw=.7,zorder=0)
+        u=np.deg2rad(ang);e.scatter(rm*np.cos(u),rm*np.sin(u),c=fdr,cmap=cmap,norm=norm,s=23,edgecolors=INK,linewidths=.3,zorder=4)
+    e.set(xlim=(-.07*maxr,1.1*maxr),ylim=(-.1*maxr,1.12*maxr));e.axis("off")
+    e.text(1.09*maxr,0,"0° aligned",va="center",fontsize=6.6)
+    e.text(-.075*maxr,maxr,"90°",va="center",ha="right",fontsize=6.5)
+    e.text(.76*maxr,.77*maxr,"45°",va="bottom",ha="left",fontsize=6.2)
+    end=rings[-1]
+    text(f,.455,.211,f"Outer arc: {end[3][0]:.1f}% FDR at 0°; {end[3][-1]:.1f}% at 90°.",7.9,fontweight="bold")
+    text(f,.485,.163,"Inner to outer RMSE: "+", ".join(f"{r[1]:.5f}" for r in rings),7,color=MUTED)
+    cb=f.colorbar(mpl.cm.ScalarMappable(norm=norm,cmap=cmap),cax=f.add_axes([.486,.098,.273,.017]),orientation="horizontal")
+    cb.solids.set_rasterized(False)
+    cb.set_ticks([0,25,50,75,100]);cb.ax.tick_params(labelsize=6.2,pad=2)
+    text(f,.777,.107,"FDR (%)",6.8)
+    data=out/"source_data"
+    write(data/"probe_fdr.csv",("shift","method","before_pct","after_pct"),doses)
+    write(data/"fraction_error.csv",("shift","method","metric","mean","lo","hi"),mids)
+    write(data/"orientation_doses.csv",("rmse","aligned_FDR_pct","orthogonal_FDR_pct"),old)
+    write(data/"angle_rings.csv",("dose","rmse","angle_deg","FDR_pct"),
+          ((x,rm,deg,v) for x,rm,angles,values in rings for deg,v in zip(angles,values,strict=True)))
+    save(f,out,"Figure_4","Overall error and direction of error have different downstream consequences")

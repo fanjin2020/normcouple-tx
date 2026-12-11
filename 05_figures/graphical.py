@@ -1,47 +1,43 @@
-import numpy as np
-from framework import plt, label, rule, save, MUTED, TEAL, ORANGE, LINE, DARK
-def graphical(work,curve,witness,g,grid):
-    t=np.array([float(row["t"]) for row in curve]);q=np.array([float(row["q"]) for row in curve])
-    p0,p1,g0,g1=(float(g[k]) for k in ("p0","p1","gate0","gate1"))
-    assert len(t)==int(grid["points"]) and len(t)>2 and np.isfinite(q).all()
-    if not (q[0]>.05 and q[-1]>.05 and q.min()<=.05 and g1<p1<=g0):
-        raise ValueError("Worked examples no longer support the panel labels")
-    f=plt.figure(figsize=(10.6,4.24))
-    label(f,.033,.914,"What two discovery lists leave out",20,fontweight="bold")
-    label(f,.033,.822,f"NormCouple-Tx  |  Same expression, {int(grid['donors']):,} cortical donors, {int(grid['family']):,} genes",11,color=MUTED)
-    rule(f,.033,.775,.969,.775);rule(f,.504,.12,.504,.733)
-    label(f,.034,.70,"01",10,color=TEAL,fontweight="bold")
-    label(f,.08,.70,"A gene can enter between endpoints",13.6,fontweight="bold")
-    label(f,.527,.70,"02",10,color=ORANGE,fontweight="bold")
-    label(f,.571,.70,"A moving cutoff can explain a loss",13.6,fontweight="bold")
-    label(f,.034,.618,"MEA1",11,fontstyle="italic",color=TEAL,fontweight="bold")
-    label(f,.103,.618,f"BH-adjusted q across {len(t)} refits",10.5,color=MUTED)
-    label(f,.527,.618,"ASCL1",11,fontstyle="italic",color=ORANGE,fontweight="bold")
-    label(f,.604,.618,f"Target held at MRN raw p = {p1:.5f}",10.5,color=MUTED)
-    ax=f.add_axes([.087,.264,.377,.278])
-    ax.set_xlim(-.014,1.014);ax.set_ylim(.039,.094)
-    ax.axhspan(.039,.05,color="#ebf5f2",zorder=0);ax.axhline(.05,ls=(0,(4,3)),lw=1,color=TEAL)
-    ax.plot(t,q,color=TEAL,lw=2.1);ax.scatter(t,q,s=3.7,color=TEAL,zorder=3)
-    ax.scatter(t[[0,-1]],q[[0,-1]],s=33,edgecolor=TEAL,facecolor="white",lw=1.35,zorder=4)
-    j=np.argmin(q);ax.scatter(t[j],q[j],s=28,color=TEAL,zorder=4)
-    ax.set_xticks([0,.5,1],["TMM","Midpoint","MRN"]);ax.set_yticks([.05,.07,.09],["0.05","0.07","0.09"])
-    ax.tick_params(length=0,labelsize=9.2,pad=4)
-    ax.annotate(f"{q[j]:.4f}",(t[j],q[j]),xytext=(t[j]+.10,.068),ha="left",fontsize=9.5,
-                color=TEAL,arrowprops={"arrowstyle":"-","color":TEAL,"lw":.8})
-    ax=f.add_axes([.599,.269,.355,.272]);ax.set_xlim(.00587,.0090);ax.set_ylim(-.58,1.55)
-    ax.vlines(p1,-.33,1.30,color=DARK,linestyle=(0,(3,2)),lw=1.2)
-    for y,gate,tag,col in [(1,g0,"TMM",TEAL),(0,g1,"MRN",ORANGE)]:
-        ax.hlines(y,.0059,.00897,color=LINE,lw=1.2)
-        ax.hlines(y,.0059,gate,color=col,lw=3)
-        ax.scatter([gate],[y],marker="|",s=145,color=col,lw=2)
-        ax.scatter([p1],[y],s=40,edgecolor=DARK,lw=1.3,facecolor=DARK if y==1 else "white",zorder=4)
-        ax.text(.00582,y,tag,ha="right",va="center",fontsize=9.6,color=DARK)
-        ax.text(gate,y+.27,f"{gate:.5f}",ha="center",fontsize=8.7,color=col)
-    ax.set_yticks([]);ax.set_xticks([.006,.007,.008,.009],["0.006","0.007","0.008","0.009"])
-    ax.tick_params(length=0,labelsize=9,pad=4)
-    rule(f,.035,.179,.47,.179);rule(f,.526,.179,.964,.179)
-    label(f,.035,.115,str(grid["hidden_entries"]),14,color=TEAL,fontweight="bold")
-    label(f,.083,.115,"genes entered despite exclusion at both ends.",9.8)
-    label(f,.526,.115,str(witness["minimum_peers"]),14,color=ORANGE,fontweight="bold")
-    label(f,.574,.115,"other genes' p values had to change for this loss.",9.4)
-    save(f,work,"Graphical_Abstract")
+"""Graphical abstract: two questions a comparison of endpoint lists cannot answer."""
+import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+from style import ALPHA, BLUE, EDGE, FOAM, INK, MUTED, ORANGE, TEAL, save, text
+
+
+def graphical(out,traj,component,stats,donors):
+    t,q,j,_,totals=traj
+    n=sum(totals);hidden=int(stats["hidden_entries"]);a,b=component["q0"],component["qw"]
+    if not (q[0]>ALPHA and q[-1]>ALPHA>q[j] and a<=ALPHA<b and component["minimum"]>0):
+        raise ValueError("The worked examples do not support the graphical abstract")
+    f=plt.figure(figsize=(7.5,3.0))
+    text(f,.045,.895,"What two discovery lists leave out",16.6,fontweight="bold")
+    text(f,.046,.795,f"NormCouple-Tx  |  {donors:,} cortical donors, {n:,} genes, same expression data",8.3,color=MUTED)
+    for x0,x1,y0,y1 in ((.045,.954,.728,.728),(.509,.509,.116,.681)):
+        f.add_artist(Line2D([x0,x1],[y0,y1],transform=f.transFigure,color=EDGE,lw=.8))
+    text(f,.047,.643,"01",9.7,color=TEAL,fontweight="bold")
+    text(f,.095,.643,r"$\mathit{MEA1}$ enters between endpoints",10.2,fontweight="bold")
+    text(f,.535,.643,"02",9.7,color=ORANGE,fontweight="bold")
+    text(f,.584,.643,r"Peer changes reverse $\mathit{ASCL1}$'s decision",9.5,fontweight="bold")
+    left=f.add_axes([.104,.293,.337,.240])
+    left.axhspan(min(q)-.006,ALPHA,color=FOAM)
+    left.axhline(ALPHA,ls=(0,(3,3)),lw=.8,color=ORANGE)
+    left.plot(t,q,color=TEAL,lw=1.7)
+    left.scatter(t[[0,-1]],q[[0,-1]],s=25,facecolor="white",edgecolor=TEAL,zorder=3)
+    left.scatter(t[j],q[j],s=28,color=TEAL,zorder=3)
+    left.set(xlim=(-.03,1.03),ylim=(min(q)-.006,max(q)+.006),xticks=[0,1],xticklabels=["TMM","MRN"],yticks=[.05,.09],
+             ylabel=r"$\mathit{MEA1}$ $q$")
+    text(f,.047,.137,f"{hidden:,} hidden entrants",9.8,color=TEAL,fontweight="bold")
+    text(f,.047,.067,"Linear composition path; both endpoints excluded them.",7.5,color=MUTED)
+    right=f.add_axes([.612,.291,.302,.234])
+    right.axhline(ALPHA,color=ORANGE,ls=(0,(3,3)),lw=.8)
+    right.scatter(0,a,s=32,color=TEAL,zorder=3)
+    right.scatter(1,b,s=32,facecolor="white",edgecolor=ORANGE,linewidth=1.3,zorder=3)
+    for i,z in enumerate((a,b)):
+        right.text(i,z+.00045,f"{z:.5f}",ha="center",va="bottom",fontsize=7.7,fontweight="bold",
+                   color=TEAL if i==0 else ORANGE)
+    right.set(xticks=[0,1],xticklabels=["TMM peers",f"After {component['minimum']:,} swaps"],
+              yticks=[.045,.05],ylim=(min(a,.045)-.003,max(b,.05)+.0038),
+              ylabel=r"$\mathit{ASCL1}$ $q$",xlim=(-.52,1.52))
+    text(f,.535,.137,f"At least {component['minimum']:,} peer replacements",9.8,color=ORANGE,fontweight="bold")
+    text(f,.535,.067,rf"Target raw $p$ held at its MRN value ({component['p1']:.5f}).",7.5,color=MUTED)
+    save(f,out,"Graphical_Abstract","What two discovery lists leave out")

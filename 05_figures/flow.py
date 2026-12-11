@@ -1,66 +1,63 @@
-"""Render the three measured PBMC contrasts from primary tables, without fitted proxies."""
-
-import numpy as np
-import matplotlib
-matplotlib.use("Agg")
+"""Matched external flow measurements: composition and per-gene age slopes."""
 import matplotlib.pyplot as plt
-from matplotlib.ticker import FormatStrFormatter
+from matplotlib.lines import Line2D
+import numpy as np
+from style import BLUE, EDGE, GRID, INK, MUTED, ORANGE, TEAL, guides, one, save, text, title, write
 
 
-NAVY="#273847"; MUTED="#4b5d64"; TEAL="#007976"; RED="#aa4e35"; GRAY="#516a81"
-
-@matplotlib.rc_context()
-def draw(comp, intervals, eff, out):
+def draw(comp,intervals,eff,out):
     comp=[r for r in comp if (r["scale"],r["covariates"])==("EPIC_yields","sex")]
-    intra={r["metric"]:r for r in intervals}
-    raw=np.array([[float(r[k]) for k in ("beta_T","beta_M","beta_F")] for r in eff]);assert len(raw)>0
-    labels=["TMM vs MRN","TMM vs flow","MRN vs flow"];cols=[GRAY,TEAL,RED]
+    ids=[r["ensembl"] for r in eff]
+    raw=np.array([[float(r[k]) for k in ("beta_T","beta_M","beta_F")] for r in eff])
+    assert len(set(ids))==len(raw)>0 and np.isfinite(raw).all()
+    ds={int(r["donors"]) for r in comp};bs={int(r["bootstrap"]) for r in comp}
+    assert len(ds)==len(bs)==1 and min(ds)>0 and min(bs)>0
+    names=["RNA pair","TMM vs flow","MRN vs flow"];cols=[BLUE,TEAL,ORANGE]
     keys=["MRN_minus_TMM","TMM_minus_flow","MRN_minus_flow"]
-    met=["median_RNA_pair","median_TMM_flow","median_MRN_flow"]
-    med=np.array([np.median(abs(raw[:,i]-raw[:,j])) for i,j in [(0,1),(0,2),(1,2)]])
-    assert np.allclose(med,[float(intra[k]["observed"]) for k in met],rtol=3e-13,atol=1e-15)
-    def one(k,m):
-        rr=[u for u in comp if (u["contrast"],u["metric"])==(k,m)]
-        assert len(rr)==1 and int(rr[0]["donors"])>0 and int(rr[0]["bootstrap"])>0
-        return np.array([float(rr[0][a])*100 for a in ("estimate","lo","hi")])
-    plt.rcParams.update({"font.family":"DejaVu Sans","font.size":9,"pdf.fonttype":42,"axes.labelcolor":NAVY,
-                         "xtick.color":MUTED,"ytick.color":NAVY,"text.color":NAVY,"axes.spines.top":False,
-                         "axes.spines.right":False,"axes.spines.left":False,"axes.edgecolor":"#a5b0b2"})
-    fig=plt.figure(figsize=(8.15,6.0));grid=fig.add_gridspec(2,2,left=.177,right=.953,top=.87,bottom=.12,
-             height_ratios=[1,1.13],wspace=.65,hspace=.95)
-    a=fig.add_subplot(grid[0,0]);b=fig.add_subplot(grid[0,1]);c=fig.add_subplot(grid[1,:])
-    def axes(ax):
-        ax.grid(axis="x",color="#e3e9e8",linewidth=.7);ax.set_axisbelow(True);ax.tick_params(axis="y",length=0,pad=5)
-    def title(ax,letter,name):
-        ax.set_title(letter+"   "+name,loc="left",fontweight="bold",fontsize=10.8,pad=12)
-    def interval(ax,x,l,u,y,col,m="o"):
-        ax.plot([l,u],[y,y],color=col,lw=1.65,solid_capstyle="butt",zorder=2)
-        ax.scatter(x,y,s=38,c=col,marker=m,zorder=3,edgecolors="white",linewidths=.6)
-    for ax in (a,b,c):axes(ax)
-    for j in range(3):
-        y=2-j
-        interval(a,*one(keys[j],"axis_norm"),y,cols[j])
-        rr=intra[met[j]];interval(b,*[float(rr[k]) for k in ("observed","lower","upper")],y,cols[j])
-    for ax in (a,b):
-        ax.set_yticks([2,1,0],labels);ax.set_ylim(-.6,2.65)
-    title(a,"A","Age-aligned fraction difference")
-    title(b,"B","Gene age-slope difference")
-    a.set_xlim(0,2.5);a.set_xticks([0,.5,1.,1.5,2.,2.5]);a.set_xlabel("Norm (percentage points per decade)")
-    b.set_xlim(0,.023);b.set_xticks([0,.005,.01,.015,.02]);b.xaxis.set_major_formatter(FormatStrFormatter("%.3f"))
-    b.set_xlabel("Median absolute difference\n(log\N{SUBSCRIPT TWO}-expression units per decade)")
-    names=["B-cells","CD4","CD8","NK","Monocytes"]
-    lookup={n.lower():n for n in {u["metric"] for u in comp}}
-    for j,n in enumerate(names):
-        k=lookup.get(n.lower()) or next(v for k,v in lookup.items() if (n=="NK" and k.startswith("nk")) or (n=="Monocytes" and k.startswith("mono")))
-        for offset,col,mark,pair in [(.12,TEAL,"o",keys[1]),(-.12,RED,"s",keys[2])]:
-            interval(c,*one(pair,k),4-j+offset,col,mark)
-    c.set_yticks([4,3,2,1,0],["B cells","CD4 T cells","CD8 T cells","NK cells","Monocytes"])
-    c.set_xlabel("RNA minus flow, sex-adjusted age slope (percentage points per decade)")
-    c.axvline(0,color=NAVY,lw=.8,ls="--",zorder=1);c.set_ylim(-.6,4.7)
-    title(c,"C","Signed cell-class differences")
-    handles=[plt.Line2D([],[],ls="",marker=m,color=color,label=label,markersize=5.4) for m,color,label in
-             [("o",TEAL,"TMM minus flow"),("s",RED,"MRN minus flow")]]
-    c.legend(handles=handles,frameon=False,ncol=2,loc="lower right",bbox_to_anchor=(1,1.025),fontsize=8)
-    fig.text(.177,.951,"Paired flow cytometry and RNA estimates",fontsize=15,fontweight="bold")
-    fig.text(.177,.915,f"{int(comp[0]['donors']):,} donors   |   {len(names)} cell classes   |   {len(raw):,} non-marker genes",fontsize=9.5,color=MUTED)
-    fig.savefig(out/"Figure_5.pdf",metadata={"CreationDate":None,"ModDate":None});fig.savefig(out/"Figure_5.png",dpi=320);plt.close(fig)
+    metrics=["median_RNA_pair","median_TMM_flow","median_MRN_flow"]
+    values=np.abs(raw[:,[0,0,1]]-raw[:,[1,2,2]]);med=np.median(values,axis=0)
+    bounds=np.array([[float(one(intervals,metric=m)[k]) for k in ("observed","lower","upper")] for m in metrics])
+    assert all(int(one(intervals,metric=m)["draws"])==next(iter(bs)) for m in metrics)
+    assert np.allclose(med,bounds[:,0],rtol=3e-13,atol=1e-15) and np.all(bounds[:,1]<=med) and np.all(med<=bounds[:,2])
+    def frac(k,m):
+        r=one(comp,contrast=k,metric=m)
+        a=np.array([float(r[v])*100 for v in ("estimate","lo","hi")])
+        assert np.isfinite(a).all() and a[1]<=a[0]<=a[2]
+        return a
+    def dot(ax,z,y,col,marker="o"):
+        v,l,h=z;ax.hlines(y,l,h,color=col,lw=1.5)
+        ax.scatter(v,y,s=26,marker=marker,facecolor="white" if marker=="s" else col,edgecolor=col,zorder=3)
+    f=plt.figure(figsize=(7.3,5.0))
+    title(f,.062,.932,"A","Age-aligned composition difference")
+    title(f,.520,.932,"B","Differences for individual genes")
+    a=f.add_axes([.177,.595,.263,.247]);b=f.add_axes([.591,.595,.325,.247])
+    for j,col in enumerate(cols):
+        dot(a,frac(keys[j],"axis_norm"),2-j,col,["D","o","s"][j])
+        x=np.sort(values[:,j]);y=np.arange(1,len(x)+1)/len(x)
+        b.step(np.r_[0,x],np.r_[0,y],where="post",color=col,lw=1.2,ls=["-","--",":"][j],label=names[j])
+        b.scatter(med[j],.5,s=20,marker=["D","o","s"][j],facecolor=col,edgecolor="white",lw=.4,zorder=3)
+    a.set(yticks=[2,1,0],yticklabels=names,ylim=(-.55,2.55),xlabel="Norm (percentage points per decade)",xlim=(0,None))
+    a.tick_params(axis="y",length=0);a.spines["left"].set_visible(False);guides(a)
+    b.axhline(.5,color="#89999e",ls=(0,(2,2)),lw=.65,zorder=0)
+    # Invertible asinh scaling displays both the near-zero slopes and the entire tail (including zeros).
+    b.set_xscale("asinh",linear_width=.001);b.set_xlim(0,values.max()*1.07)
+    candidates=[0,.001,.01,.1,1.];ticks=[v for v in candidates if v<=values.max()]
+    b.set_xticks(ticks,["0" if v==0 else f"{v:g}" for v in ticks]);b.minorticks_off()
+    b.set(ylim=(0,1.015),yticks=[0,.5,1],ylabel="Fraction of genes",xlabel="Absolute slope difference (log₂ units/decade)")
+    b.legend(loc="lower right",fontsize=6.3,handlelength=1.7,labelspacing=.1)
+    text(f,.525,.474,f"Median versus flow: {med[1]/med[0]:.1f}× (TMM), {med[2]/med[0]:.1f}× (MRN)",7.3,color=INK,fontweight="bold")
+    title(f,.062,.395,"C","Signed differences by cell class")
+    c=f.add_axes([.218,.128,.690,.197]);labels=["B cells","CD4 T cells","CD8 T cells","NK cells","Monocytes"]
+    for j,name in enumerate(("B-cells","CD4","CD8","NK","Monocytes")):
+        for arm,col,m,s in ((1,TEAL,"o",.13),(2,ORANGE,"s",-.13)):
+            dot(c,frac(keys[arm],name),4-j+s,col,m)
+    c.set(yticks=range(5),yticklabels=labels[::-1],ylim=(-.5,4.55),xlabel="RNA minus flow: signed slope difference (percentage points per decade)")
+    c.axvline(0,color=MUTED,lw=.8,ls=(0,(3,2)));c.tick_params(axis="y",length=0);c.spines["left"].set_visible(False);guides(c)
+    c.legend(handles=[Line2D([],[],ls="",marker=m,mfc=fc,mec=col,ms=4.4,label=s) for m,fc,col,s in
+              (("o",TEAL,TEAL,"TMM minus flow"),("s","white",ORANGE,"MRN minus flow"))],
+              loc="lower right",bbox_to_anchor=(1,1.02),ncol=2,fontsize=6.6,handlelength=.8,borderaxespad=0)
+    write(out/"source_data/flow_gene_differences.csv",("ensembl","abs_TMM_MRN","abs_TMM_flow","abs_MRN_flow"),
+          ((g,*v) for g,v in zip(ids,values,strict=True)))
+    write(out/"source_data/flow_medians.csv",("comparison","median","bootstrap_low","bootstrap_high","ratio_to_RNA_pair"),
+          ((s,med[j],v[1],v[2],med[j]/med[0]) for j,(s,v) in enumerate(zip(names,bounds,strict=True))))
+    save(f,out,"Figure_5","Paired RNA estimates and matched flow measurements")

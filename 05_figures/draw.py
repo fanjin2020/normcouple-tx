@@ -6,30 +6,54 @@ import matplotlib
 matplotlib.use("Agg")
 from matplotlib import pyplot as plt
 import numpy as np
+import scipy
 from framework import framework
 from figure2 import draw as path_plot
 from flow import draw as flow_plot
 from graphical import graphical
-from panels import draw_alignment,draw_attribution,draw_paired_direction,draw_angle,PAIR
-from supplement import power,scatter,controls
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"04_export"))
-from tables import read
+from panels import draw_alignment,draw_attribution,PAIR
+from peer_figure import proof
+from style import one,read,theme
+from supplement import power,scatter,controls,draw_paired_direction,draw_angle
 
-def worked(rows):
-    return next(r for r in rows if r["gene"]=="429")
+def verify_receipts(results, prepared):
+    import hashlib, json
+    def sha(path):
+        with path.open("rb") as f:return hashlib.file_digest(f,"sha256").hexdigest()
+    def verified(directory,stage,track):
+        receipt=directory/".completed.json";rec=json.loads(receipt.read_bytes())
+        if (rec["plan"]["stage"],rec["plan"]["track"])!=(stage,track) or not rec["files"]:
+            raise ValueError(f"Invalid receipt: {receipt}")
+        actual={p.relative_to(directory).as_posix() for p in directory.rglob("*") if p.is_file() and p.name!=".completed.json"}
+        if set(rec["files"])!=actual:raise ValueError(f"File inventory differs from {receipt}")
+        for name,expected in rec["files"].items():
+            path=(directory/name).resolve()
+            if directory.resolve() not in path.parents or sha(path)!=expected:
+                raise ValueError(f"Changed input in {receipt}: {name}")
+        return rec
+    origin=verified(prepared,"preprocess","cortex")["plan"]["version"]
+    for track in ("cortex","blood","mixtures","flow","core"):
+        rec=verified(results/track,"analyze",track)
+        if rec["plan"]["version"]!=origin:raise ValueError(f"Mixed analysis versions: {track}")
+        if track=="cortex" and rec["plan"]["dependencies"]["predecessor"]!=sha(prepared/".completed.json"):
+            raise ValueError("Cortical fits use a different prepared design")
 
-def render_fresh(track,result,out):
+def render_fresh(track,result,out,prepared=None):
     if track=="blood":
-        draw_paired_direction({"direction_paired_contrasts.csv":read(result/"orientation/direction_paired_contrasts.csv")},out)
-        draw_angle({"angle_summary.csv":read(result/"angle/angle_summary.csv")},out)
+        draw_paired_direction(read(result/"orientation/direction_paired_contrasts.csv"),out)
+        draw_angle(read(result/"angle/angle_summary.csv"),out)
     elif track=="flow":
         flow_plot(*[read(result/n) for n in ("external_composition.csv","external_intervals.csv","external_genes.csv")],out)
     elif track=="cortex":
         b=result/"LIBD"
-        curve=read(b/"curve.csv"); stats=next(r for r in read(b/"paths/logratio/path_totals.csv") if r["path"]=="linear")
-        grid=next(r for r in read(b/"paths/grid.csv") if r["path"]=="linear" and int(r["points"])==len(curve))
-        framework(out);path_plot(curve,read(b/"paths/comparison.csv"),stats,out/"Figure_2")
-        graphical(out,curve,worked(read(b/"hc3/peer_witnesses.csv")),worked(read(b/"hc3/decisions.csv.gz")),grid)
+        if prepared is None:prepared=result.parents[1]/"prepared/cortex"
+        traj=framework(prepared,b,out)
+        path_plot(b,traj,out)
+        stats=one(read(b/"paths/logratio/path_totals.csv"),path="linear")
+        grid=one(read(b/"paths/grid.csv"),path="linear",points=len(traj[0]))
+        donors=len(read(prepared/"samples.csv"))
+        assert int(grid["donors"])==donors and int(grid["family"])==sum(traj[-1])
+        graphical(out,traj,proof(b/"hc3",out),stats,donors)
     elif track=="physical":
         f,axes=plt.subplots(1,2,sharey=True,figsize=(7.4,3.5))
         for ax,(label,n) in zip(axes,(("NCBI","mixture_summary.csv"),("Submitter","author_mixture_summary.csv"))):
@@ -69,25 +93,48 @@ def render_fresh(track,result,out):
 
 def composites(results,out):
     """Figure 3 needs all six endpoint comparisons; Figure 4 needs two tracks."""
-    parts,peers,worked_gene=[],[],None
+    parts,peers=[],[]
     for key,_,_ in PAIR:
         bits=key.split("_");d=(results/"cortex"/bits[-1]/bits[1].lower() if bits[0]=="cortex" else results/"blood"/key.removeprefix("blood_HC3_"))
         if not (d/"cube_counts.csv").is_file(): raise ValueError(f"Need all six fits including --with-voom: {d}")
-        peers.extend(dict(row,pair=key) for row in read(d/"peer_witnesses.csv"))
+        ws=read(d/"peer_witnesses.csv")
+        if len(ws)!=len({r["gene"] for r in ws}):raise ValueError(f"Repeated crossing gene: {key}")
+        peers.extend(dict(row,pair=key) for row in ws)
         counts=read(d/"cube_counts.csv")
         for direction in ("gain","loss"):
             nums={int(v["minimum_parts"]):int(v["Freq"]) for v in counts if v["direction"]==direction}
             cnt=[nums.get(i,0) for i in (1,2,3)]
             parts.append(dict(pair=key,direction=direction,genes=sum(cnt),**dict(zip(("one_part_suffices","two_minimum","all_three_needed"),cnt))))
-        if key=="cortex_HC3_LIBD":worked_gene=worked(read(d/"decisions.csv.gz"))
-    r={n:read(results/"blood/orientation"/n) for n in ("direction_geometry.csv","direction_paired_contrasts.csv")}
-    s={"worked":[worked_gene],"alignment":read(results/"mixtures/alignment/summary.csv")}
-    draw_attribution(s,dict(r,**{"cube_summary.csv":parts,"budget_gene_witness.csv":peers}),out)
-    draw_alignment(s,r,out)
+            by=[v for v in ws if v["direction"]==direction]; p=one(read(d/"peer_summary.csv"),direction=direction)
+            if len(by)!=sum(cnt) or len(by)!=int(p["changes"]) or sum(int(r["minimum_peers"])>0 for r in by)!=int(p["positive"]):
+                raise ValueError(f"Crossing/peer tables disagree: {key}, {direction}")
+    draw_attribution(parts,peers,proof(results/"cortex/LIBD/hc3",out),out)
+    draw_alignment(read(results/"mixtures/alignment/summary.csv"),read(results/"blood/orientation/direction_geometry.csv"),
+                   read(results/"blood/orientation/direction_paired_contrasts.csv"),read(results/"blood/angle/angle_summary.csv"),out)
 
 if __name__=="__main__":
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("mode",choices=["blood","flow","cortex","mixtures","renal","public-blood","physical","core","composites"]);p.add_argument("result",type=Path);p.add_argument("out",type=Path);a=p.parse_args()
-    if matplotlib.__version__!="3.10.1":raise RuntimeError("Plotting requires matplotlib 3.10.1")
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("mode",choices=["blood","flow","cortex","mixtures","renal","public-blood","physical","core","composites","artwork"])
+    p.add_argument("result",type=Path);p.add_argument("out",type=Path)
+    p.add_argument("--prepared",type=Path,help="Prepared cortex directory from the same run (default: work/prepared/cortex)")
+    p.add_argument("--verify-seals",action="store_true",help="For artwork, verify complete input receipts including the cortex design")
+    a=p.parse_args()
+    if sys.flags.optimize or (matplotlib.__version__,np.__version__,scipy.__version__)!=("3.10.1","2.2.6","1.15.3"):
+        raise RuntimeError("Use the pinned reference/plot environment without -O")
+    if a.verify_seals and a.mode!="artwork":p.error("--verify-seals requires artwork mode")
+    if a.mode=="artwork":
+        if a.prepared is None:a.prepared=a.result.parent/"prepared/cortex"
+        for b in (a.result.resolve(),a.prepared.resolve()):
+            if b==a.out.resolve() or b in a.out.resolve().parents or a.out.resolve() in b.parents:
+                p.error("Artwork output must be separate from both input directories")
+        if a.verify_seals:verify_receipts(a.result,a.prepared)
     a.out.mkdir(parents=True,exist_ok=True)
+    theme()
     if a.mode=="composites":composites(a.result,a.out)
-    else:render_fresh(a.mode,a.result,a.out)
+    elif a.mode=="artwork":
+        render_fresh("cortex",a.result/"cortex",a.out,a.prepared)
+        composites(a.result,a.out)
+        render_fresh("flow",a.result/"flow",a.out)
+        render_fresh("blood",a.result/"blood",a.out)
+        render_fresh("core",a.result/"core",a.out)
+        scatter(read(a.result/"mixtures/scenario_points.csv"),a.out)
+    else:render_fresh(a.mode,a.result,a.out,a.prepared)
