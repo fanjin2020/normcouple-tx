@@ -1,4 +1,4 @@
-# Verification scope | 2026-12-08
+# Verification scope
 
 A Linux run starting from 44 SHA-256-verified public inputs completed all eight analysis tracks and the nine-stage core benchmark. The core run finished 2,100 batches in stage 8 and four conditions in stage 9. The full acceptance check passed on the predecessor source fingerprint `ab1f2e04fcb35b849100b40c6ab5cf999043a4557d737ae205f85ae97af3b343`, including the voom and edgeR branches and the eleven assembled graphics.
 
@@ -10,7 +10,7 @@ A Linux run starting from 44 SHA-256-verified public inputs completed all eight 
 | Focal-p comparison | The native six-pair summaries give 5,022 events for which the focal p value sufficed and 1,158 needing peer changes. The full check compares this export against individual witnesses. |
 | Human blood and flow | Cohort membership, endpoint counts and paired flow comparisons were regenerated. The matched flow analysis retained 141 donors; the external candidate analysis reproduced the 37 versus 39 point counts. |
 
-The study revision changes the presentation, Figure 3 and Figure 4 labels and publication margins, and export and validation of the focal-p summary. It does not change data processing, fitting, inference, or dependency pins. The revised outputs were checked against the accepted fits; the full-run receipt above belongs to the earlier source fingerprint. A fresh `--full` acceptance uses a new work directory. Do not edit old receipts to make them pass against updated source.
+The artwork is generated from the numerical results, including the cortical design, both path classifications, the eight endpoint combinations, the full-family peer-rank check, the sampled angle scan and gene-level flow comparisons. A separate local check joined all 16,161 cortical records to the workbook by gene ID, recomputed BH, and checked the quantities plotted in all five supplementary figures. Preprocessing, model fitting, inference and dependency pins were not changed. The Linux full-run receipt above belongs to the earlier source fingerprint; local artwork verification is not a new end-to-end server run. A fresh `--full` acceptance uses a new work directory.
 
 The full rerun does not revalidate three historical supplementary checks: the Note 5 conjunction calibration simulation, the Note 5 external recurrence difference bootstrap intervals, and the Note 11 split-half count. The external recurrence point counts are distinct from their bootstrap intervals.
 

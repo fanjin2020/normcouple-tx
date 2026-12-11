@@ -1,8 +1,10 @@
 # NormCouple-Tx | Study reproduction
 
-Why genes enter or leave discovery lists in composition-adjusted bulk RNA-seq. [中文运行说明](README_CN.md) · [Code-to-result index](OUTPUT_MAP.md) · [Verification scope](VALIDATION.md).
+NormCouple-Tx: Certifying path-stable discovery decisions and explaining endpoint disagreements between composition-adjusted bulk RNA-seq workflows
 
-This study package maps to the current manuscript: five main figures, five supplementary figures, the graphical abstract, and Supplementary Tables S1–S17. It is distinct from the V2.2.2 core archive, which is pinned as an upstream dependency and uses the earlier figure and table numbering.
+[中文运行说明](README_CN.md) · [Code-to-result index](OUTPUT_MAP.md) · [Verification scope](VALIDATION.md).
+
+This study package maps to five main figures, five supplementary figures, the graphical abstract, and the supporting analyses in Tables S1–S19. It is distinct from the V2.2.2 core archive, which is pinned as an upstream dependency and uses the earlier figure and table numbering.
 
 The only scientific inputs are public measurements, their sample and gene annotations, predefined panels, and the study protocol. The workflow estimates composition, fits the gene models, applies full-family BH correction, and calculates the numbers printed in the figures. It does not require the manuscript or supplementary workbook.
 
@@ -44,6 +46,14 @@ With no track restriction, `all` includes both moderated voom and the independen
 | Analyze | `03_analyze` | `results/`: fits, simulation draws, interval bounds, independent checks and endpoint attribution |
 | Export | `04_export` | `tables/<track>/index.csv` with output file, source file and verified row count; compact numerical tables |
 | Figures | `05_figures` | `figures/<track>/`: per-track figures. `combine-figures` assembles all five main figures, five supplementary figures and the graphical abstract as PDF and PNG under `paper_outputs/` |
+
+**Redraw from a completed run.** Use the pinned plotting interpreter (Matplotlib 3.10.1, NumPy 2.2.6, SciPy 1.15.3). The following checks the native input receipts and writes the eleven figures and their supporting numerical CSVs to a separate directory. It does not refit models or read the paper, workbook or existing figures.
+
+```bash
+"$NCT_PLOT_PYTHON" -B 05_figures/draw.py artwork "$work/results" "$work/artwork" --verify-seals
+```
+
+The completed run must include cortical voom fits. `source_data/` distinguishes the linear grid's first *observed* disagreement from continuous path classification, and lists one sufficient minimum ASCL1 peer set, not necessarily the only one. The full reproduction command above also includes the figure data in `paper_outputs/source_data/`.
 
 To run only one step, replace `all` with `download`, `preprocess`, `analyze`, `export` or `figures`. Keep the same work path, track selection and analysis options. Completed stages are reused only if their code, dependencies and output hashes still match. A missing or changed prerequisite is an error. `--mirror DIR` reuses unchanged **public inputs** only. For offline full runs also stage the pinned Git checkout and the upstream engine's checksum-verified public GEO inputs. Do not upload the work directory to GitHub.
 

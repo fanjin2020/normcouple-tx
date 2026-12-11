@@ -2,7 +2,7 @@
 
 [English README](README.md) · [表与图的数值来源](OUTPUT_MAP.md) · [复现与验证范围](VALIDATION.md)
 
-这套代码对应现稿的 5 张主图、5 张补图、图形摘要及补表 S1–S17。它与采用旧图表编号的 V2.2.2 核心归档是两套入口；本流程固定调用旧版核心代码作为上游依赖。
+这套代码对应现稿的 5 张主图、5 张补图、图形摘要及补表 S1–S19 的相关分析。它与采用旧图表编号的 V2.2.2 核心归档是两套入口；本流程固定调用旧版核心代码作为上游依赖。
 
 按顺序运行：下载数据 → 处理计数和参考 → 拟合与模拟 → 导出数值表 → 作图。程序不需要主稿、投稿 Excel 或任何现成图。标签中的基因数、跨阈值数、误差和区间来自同一次分析输出；缺少结果时停止。预设基因清单、样本注释和研究参数是输入，不是实验结果。
 
@@ -39,4 +39,12 @@ bash run.sh combine-figures --work "$work"
 - 全量验收用 `tests/compare_run.py 工作目录 --full`：八条分析线、voom、edgeR、五张主图、五张补图和图形摘要缺一项都不会通过。只查已完成的子集时不要加 `--full`。
 - 五个阶段对应 `01_download` 到 `05_figures`。无 `--track` 时全跑八条分析线，包含 voom 和 edgeR。只跑皮层/血液时，用 `--with-voom` / `--with-edger` 显式包含对应分支。voom 使用 R 4.5.3 的 `NCT_VOOM_LIBS`；若独立 edgeR 核查需要额外包，可用 `NCT_EDGER_LIBS` 指定 R 4.4.2 的库，勿混用。
 - 数值表在工作目录的 `tables/<分析线>/`；每个目录有记录原始结果路径和行数的索引。图在 `figures/`，全量合图在 `paper_outputs/`。复现输出和中间大矩阵不上传到 GitHub。
+
+已有完整运行结果（含皮层 voom）时，可单独重绘全部 11 张图。将 `NCT_PLOT_PYTHON` 设为绘图解释器（Matplotlib 3.10.1、NumPy 2.2.6、SciPy 1.15.3）并运行：
+
+```bash
+"$NCT_PLOT_PYTHON" -B 05_figures/draw.py artwork "$work/results" "$work/artwork" --verify-seals
+```
+
+该命令核对输入文件哈希以及皮层设计与拟合的对应关系，不读现成图、稿件或投稿 Excel。输出包括 PDF、PNG 及数值 CSV。线性网格的首次观测分歧不是精确跨越时间；ASCL1 的清单是一组达到最小数目的同行替换，不代表唯一解。
 - `paper_outputs/endpoint_peer_comparison.csv` 按六组端点拟合统计：只换目标基因原始 p 值是否足以复现其跨阈值。汇总行是事件数，不是去重基因数。已有验收通过的拟合，可单独运行 `python -B 04_export/tables.py "$work/results" "$work/endpoint_peer_comparison.csv"`，不必重跑模型。

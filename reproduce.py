@@ -36,7 +36,7 @@ def doctor(a,tracks):
     import numpy as np
     if sys.version_info[:3]!=(3,12,14) or np.__version__!="2.3.5":raise RuntimeError("Use Python 3.12.14 with NumPy 2.3.5")
     call(a.rscript,"--vanilla",ROOT/"environment/check.R","audit")
-    call(a.plot_python,"-B","-c","import matplotlib; assert matplotlib.__version__=='3.10.1'",site="NCT_PLOT_SITE")
+    call(a.plot_python,"-B","-c","import matplotlib,numpy,scipy; assert (matplotlib.__version__,numpy.__version__,scipy.__version__)==('3.10.1','2.2.6','1.15.3')",site="NCT_PLOT_SITE")
     if "blood" in tracks and a.with_edger:
         libs=[v for v in os.environ.get("NCT_EDGER_LIBS","").split(os.pathsep) if v]
         call(os.environ.get("NCT_EDGER_RSCRIPT",a.rscript),"--vanilla",ROOT/"environment/check.R","edger",*libs)
@@ -220,6 +220,12 @@ def execute(a):
                 if stamp["plan"]["version"]!=source_version() or stamp["files"]!=write_tree(folder) or stamp["plan"]["dependencies"]["predecessor"]!=digest(w/"results"/tr/".completed.json"):raise ValueError(f"Unverified figure stage: {folder}")
                 for n in names:
                     for ext in (".png",".pdf"):shutil.copyfile(need(folder/(n+ext)),d/(n+ext))
+                for src in sorted((folder/"source_data").glob("*.csv")):
+                    dst=d/"source_data"/src.name
+                    dst.parent.mkdir(exist_ok=True)
+                    if dst.exists():
+                        if digest(src)!=digest(dst):raise ValueError(f"Conflicting figure data: {src.name}")
+                    else:shutil.copyfile(src,dst)
             from cross_track import run as tradeoffs
             tradeoffs(w/"results",d)
             from tables import export_peer_comparison
@@ -251,6 +257,11 @@ def execute(a):
                     previous=json.loads(seal.read_bytes())
                     if previous["plan"]["version"]!=version or previous["files"]!=write_tree(prev):raise ValueError(f"Changed predecessor or analysis code: {prev}")
                     deps={"predecessor":digest(seal)}
+                    if tr=="cortex" and st=="figures":
+                        prepared=w/"prepared"/tr;receipt=need(prepared/".completed.json")
+                        if previous["plan"]["dependencies"]["predecessor"]!=digest(receipt) or json.loads(receipt.read_bytes())["files"]!=write_tree(prepared):
+                            raise ValueError("Cortical design and fitted results do not share verified inputs")
+                        deps["prepared"]=digest(receipt)
                 if tr=="public-blood" and st in ("preprocess","analyze"):
                     parent=w/("prepared" if st=="preprocess" else "results")/"blood"
                     stamp=need(parent/".completed.json")
