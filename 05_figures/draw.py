@@ -38,7 +38,7 @@ def verify_receipts(results, prepared):
         if track=="cortex" and rec["plan"]["dependencies"]["predecessor"]!=sha(prepared/".completed.json"):
             raise ValueError("Cortical fits use a different prepared design")
 
-def render_fresh(track,result,out,prepared=None):
+def render_fresh(track,result,out,prepared=None,event_source=None):
     if track=="blood":
         draw_paired_direction(read(result/"orientation/direction_paired_contrasts.csv"),out)
         draw_angle(read(result/"angle/angle_summary.csv"),out)
@@ -48,12 +48,27 @@ def render_fresh(track,result,out,prepared=None):
         b=result/"LIBD"
         if prepared is None:prepared=result.parents[1]/"prepared/cortex"
         traj=framework(prepared,b,out)
-        path_plot(b,traj,out)
         stats=one(read(b/"paths/logratio/path_totals.csv"),path="linear")
         grid=one(read(b/"paths/grid.csv"),path="linear",points=len(traj[0]))
         donors=len(read(prepared/"samples.csv"))
-        assert int(grid["donors"])==donors and int(grid["family"])==sum(traj[-1])
-        graphical(out,traj,proof(b/"hc3",out),stats,donors)
+        assert int(grid["family"])==sum(traj[-1])
+        if "donors" in grid:
+            assert int(grid["donors"])==donors
+        else:
+            # Early receipts only record the family. Check the actual subject axis.
+            subjects=[r["subject"] for r in read(prepared/"samples.csv")]
+            assert len(set(subjects))==donors==288
+            assert (prepared/"y.bin").stat().st_size==8*donors*int(grid["family"])
+        if event_source:
+            sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"06_events"))
+            from figures import make
+            check=one(read(event_source/"paths.csv"),cohort="cortex",path="linear")
+            assert all(int(check[key])==int(grid[field]) for key,field in
+                       [("switching","witnessed"),("family","family")])
+            make(out,event_source)
+        else:
+            path_plot(b,traj,out)
+            graphical(out,traj,proof(b/"hc3",out),stats,donors)
     elif track=="physical":
         f,axes=plt.subplots(1,2,sharey=True,figsize=(7.4,3.5))
         for ax,(label,n) in zip(axes,(("NCBI","mixture_summary.csv"),("Submitter","author_mixture_summary.csv"))):
@@ -116,8 +131,10 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("mode",choices=["blood","flow","cortex","mixtures","renal","public-blood","physical","core","composites","artwork"])
     p.add_argument("result",type=Path);p.add_argument("out",type=Path)
     p.add_argument("--prepared",type=Path,help="Prepared cortex directory from the same run (default: work/prepared/cortex)")
+    p.add_argument("--event-source",type=Path,help="Event CSV directory for the submitted Figure 2 and graphical abstract")
     p.add_argument("--verify-seals",action="store_true",help="For artwork, verify complete input receipts including the cortex design")
     a=p.parse_args()
+    if a.event_source and a.mode not in ("cortex","artwork"):p.error("--event-source needs cortex or artwork")
     if sys.flags.optimize or (matplotlib.__version__,np.__version__,scipy.__version__)!=("3.10.1","2.2.6","1.15.3"):
         raise RuntimeError("Use the pinned reference/plot environment without -O")
     if a.verify_seals and a.mode!="artwork":p.error("--verify-seals requires artwork mode")
@@ -131,10 +148,10 @@ if __name__=="__main__":
     theme()
     if a.mode=="composites":composites(a.result,a.out)
     elif a.mode=="artwork":
-        render_fresh("cortex",a.result/"cortex",a.out,a.prepared)
+        render_fresh("cortex",a.result/"cortex",a.out,a.prepared,a.event_source)
         composites(a.result,a.out)
         render_fresh("flow",a.result/"flow",a.out)
         render_fresh("blood",a.result/"blood",a.out)
         render_fresh("core",a.result/"core",a.out)
         scatter(read(a.result/"mixtures/scenario_points.csv"),a.out)
-    else:render_fresh(a.mode,a.result,a.out,a.prepared)
+    else:render_fresh(a.mode,a.result,a.out,a.prepared,a.event_source)

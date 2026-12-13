@@ -261,7 +261,7 @@ def draw(geo, trajectory, vertices, gates, out):
     trajectory_panel(f, trajectory)
     cube_panel(f, vertices, gates)
     rule(f, (0.055, 0.150), (0.950, 0.150), EDGE, 0.8)
-    figure_text(f, 0.055, 0.102, f"Linear path: {M:,} genes", size=8.2, fontweight="bold")
+    figure_text(f, 0.055, 0.102, "Initial linear bounds", size=8.2, fontweight="bold")
     for x, value, text, color in zip((0.340, 0.540, 0.789), trajectory[-1],
                                      ("switching", "certified stable", "unresolved"), (ORANGE, TEAL, MUTED)):
         figure_text(f, x, 0.102, f"{value:,} {text}", size=8.1, color=color, fontweight="bold")

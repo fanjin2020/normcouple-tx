@@ -77,7 +77,8 @@ def draw_attribution(parts,peers,p,out):
     dx.scatter([rr,rr],[a,b],s=12,color=[TEAL,ORANGE],zorder=4)
     dx.set(xlim=(rank[left],rank[right-1]),xlabel="BH rank",ylabel="BH surplus (count minus rank)")
     dx.xaxis.set_major_locator(mpl.ticker.MaxNLocator(4,integer=True));guides(dx,"y")
-    dx.legend(loc="lower left",bbox_to_anchor=(-.04,1.04),ncol=3,fontsize=5.9,handlelength=1.1,columnspacing=.8,borderaxespad=0)
+    dx.legend(loc="lower center",bbox_to_anchor=(.50,1.04),ncol=3,fontsize=7.2,
+              handlelength=1.25,handletextpad=.42,columnspacing=.95,borderaxespad=0)
     foot=f"At rank {rr:,}: {a:+d} before, {b:+d} after the witness swaps."
     if shaded:
         foot+="\n"+r"Shaded ranks cannot admit $\mathit{ASCL1}$."
