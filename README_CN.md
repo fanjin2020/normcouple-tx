@@ -2,7 +2,9 @@
 
 [English README](README.md) · [表与图的数值来源](OUTPUT_MAP.md) · [复现与验证范围](VALIDATION.md)
 
-这套代码对应现稿的 5 张主图、5 张补图、图形摘要及补表 S1–S19 的相关分析。它与采用旧图表编号的 V2.2.2 核心归档是两套入口；本流程固定调用旧版核心代码作为上游依赖。
+这套代码对应现稿的 5 张主图、5 张补图、图形摘要及补表 S1–S23。V3.0.1 是基础流程的归档，不包含本次新增的事件定位。V2.2.2 是使用旧编号的上游依赖。
+
+**本次投稿图件**：原五阶段先产生基础结果，随后按 [06_events](06_events/README.md) 完成第六阶段。基础流程的 Figure 2 和图形摘要是中间产物；请使用下方带 `--event-source` 的命令生成投稿版。`events` 指第六阶段的输出目录。若只想复核补表和重画新图，可用投稿补充文件 3 单独提供的 `figure_inputs`；GitHub 代码目录不含已拟合结果。
 
 按顺序运行：下载数据 → 处理计数和参考 → 拟合与模拟 → 导出数值表 → 作图。程序不需要主稿、投稿 Excel 或任何现成图。标签中的基因数、跨阈值数、误差和区间来自同一次分析输出；缺少结果时停止。预设基因清单、样本注释和研究参数是输入，不是实验结果。
 
@@ -43,7 +45,7 @@ bash run.sh combine-figures --work "$work"
 已有完整运行结果（含皮层 voom）时，可单独重绘全部 11 张图。将 `NCT_PLOT_PYTHON` 设为绘图解释器（Matplotlib 3.10.1、NumPy 2.2.6、SciPy 1.15.3）并运行：
 
 ```bash
-"$NCT_PLOT_PYTHON" -B 05_figures/draw.py artwork "$work/results" "$work/artwork" --verify-seals
+"$NCT_PLOT_PYTHON" -B 05_figures/draw.py artwork "$work/results" "$work/artwork" --verify-seals --event-source "$events/source"
 ```
 
 该命令核对输入文件哈希以及皮层设计与拟合的对应关系，不读现成图、稿件或投稿 Excel。输出包括 PDF、PNG 及数值 CSV。线性网格的首次观测分歧不是精确跨越时间；ASCL1 的清单是一组达到最小数目的同行替换，不代表唯一解。
