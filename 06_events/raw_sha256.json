@@ -1,0 +1,12 @@
+{
+  "GSE112087_counts-matrix-EnsembIDs-GRCh37.p10.txt.gz": "eb0e93f20b986ae23b4772927f064dc03dfe914e7fcaa552356e9cf3229d029b",
+  "GSE112087_series_matrix.txt.gz": "6adf4a3cd95bab0be53015d2fe97bf2ee41a605b11ab3c35c04d241ca2061c0d",
+  "GSE125583_RAW.tar": "f13f8b565230403684a9ff0658b38ac0dd49d682df949b5cd9fceb6a1d88e3ec",
+  "GSE125583_family.soft.gz": "47b91efcb5f33e456490d3a9d5620ce8037b55edb5abfe376fbedddc549529a3",
+  "GSE60424_GEOSubmit_FC1to11_normalized_counts.txt.gz": "a90fcaf97c8c9eec34098ba84c9ee2cbb80dbf58c03de7958960ee0e57eee814",
+  "GSE60424_series_matrix.txt.gz": "1a6952162dfd4cc5434be285907d0b82324c2babd36eabe3e7c98fab9827ab73",
+  "calcNormFactors.R": "0d00b4214188142eefe477b788668fee37a490d3d0576cde0c8f67c81dd5fda1",
+  "clinical_marker_mapping.csv": "34789a00a0bb7491288785a5519c41d5acdd03abd0121e452c3b0ee7cc4f581a",
+  "dtangle_2.0.9.tar.gz": "ae665623fe98b463590f8abd3b5efbb768de28b195e7603998d517808e690129",
+  "gene_id_mapping_snapshot.csv.gz": "b9753d7701e90390b10efecec07021fb06f741527714638765f299fee3873bd8"
+}

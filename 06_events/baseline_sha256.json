@@ -1,0 +1,10 @@
+{
+  "02_preprocess/cortex.py": "83e3147277b02c118a082d1d78b84cfe3473e1f335e51fc243ace97a6fbe8353",
+  "02_preprocess/cortex.R": "696cbeb7780dde13e23b2f5af83f6d6a124f3aaddc2b4a09397c0295faac2e1f",
+  "03_analyze/paths/core.py": "07fcda7beeb4dfe230319658580f5ddae8524ed51a9c00f94846355c585a68b2",
+  "03_analyze/paths/logratio.py": "33a5a0d94b4655b48c75be733cc9984eee1378a014d5857de654bb003f1b944a",
+  "02_preprocess/blood.R": "ea80dc844f782f1bee9f7100d764eb47a7c644f4b7382e269d64e8cbb3cb04d9",
+  "02_preprocess/geo.py": "8aebd470866eba9f793d83f3144ff76a78f102a9a30e07d3cfb68674e63b7adf",
+  "03_analyze/blood_path.R": "601de88955cef63d20074d762eb4c7519e3e53c23619d59f49921013223edda3",
+  "03_analyze/geometry.R": "79a3496435226e92e2b5959ce41e04a5258e678227056616b72ce2e5c9fd39f4"
+}

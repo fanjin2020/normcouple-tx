@@ -1,0 +1,6 @@
+a=commandArgs(TRUE)
+stopifnot(length(a)==3)
+source(file.path(a[1],'calcNormFactors.R'))
+X=matrix(readBin(file.path(a[2],'counts.bin'),'integer',30727*288,size=4,endian='little'),nrow=30727)
+d=colSums(X)*calcNormFactors.default(X,method='TMM')
+writeBin(c(d,qt(.05*seq_len(16161)/(2*16161),278,lower.tail=FALSE)),a[3],endian='little')
